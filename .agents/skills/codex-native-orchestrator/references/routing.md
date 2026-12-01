@@ -1,45 +1,35 @@
-# Planner-led role selection and dispatch
+# Selecting a role
 
-After either manual or Ultra activation, conductor assesses multi-role work once; the host dispatches its plan using the same manifest models. In Plan mode, the host must use conductor to formulate the plan even when the task could otherwise stay with the host, subject to the reuse and dispatch limitations in SKILL.md. Children never delegate. Outside Plan mode, simple work and root-only stay with the host. User naming of individual roles is not required, but explicit no-tests, no-subagent and read-only instructions remain binding.
+Start with the result someone will use. A file location, a behavior trace, a patch and a determination that a service finished are different deliveries. The host and conductor choose the smallest capable named role for each independent assignment. Use the model and effort in the manifest.
 
-Minimize unnecessary work, not useful parallelism. Judge scope by the work performed: splitting already requested work among capable agents does not expand scope or require separate approval. A role type is not a single-use slot: several scout, mechanic, explorer or worker instances may address different bounded tasks. Select assignments for the requested result, not to exercise the catalog.
-
-Before choosing roles, group steps that share substantial context, require continuous judgment or frequent back-and-forth under one owner, whether the host or a child. Do not split a continuous work unit merely by phase or role name. Independent work with clear inputs, outputs and ownership remains eligible for parallel dispatch. If repeated exchanges reveal a poor boundary, the host adjusts it while retaining the user's goal, constraints and responsibility for integration.
-
-This routing judgment draws on [Anthropic's discussion of folding subagents into the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop). Its examples concern Claude Platform and do not establish Codex performance gains.
-
-## Use available capacity
-
-Identify each assignment's goal, required inputs, dependencies, owned paths and completion condition in the existing conversation plan. Ready means its needed inputs are available and it can proceed without another unfinished assignment's result or conflicting writes. Start assignments that unblock later work first.
-
-Dispatch independent ready work together, up to nine running subagents and within actual runtime capacity. Use available slots for useful assignments. For multi-module exploration or multi-source research, look for independent branches rather than defaulting to one or two agents. For example, three explorers can inspect separate frontend, service and caller scopes while one researcher resolves an external API question. Do not split a simple lookup or repeat a search merely to fill slots.
-
-As a child finishes, use its result and fill available capacity with the next ready assignment. Do not wait for an entire batch when unrelated work can proceed. Four is the simultaneous execution limit, not the total number of instances over the task. Reuse a child when its role and context fit; otherwise use a fresh bounded instance. Shared write targets or unresolved interface dependencies require ordered edits. The host performs useful independent work while children run and does not duplicate their investigations.
-
-## Choose a role for its concrete output
-
-| Concrete need | Role and bounded result |
+| When the host needs… | Owner and stopping condition |
 | --- | --- |
-| Plan dependencies, ready branches and completion conditions | conductor; one plan returned to the host |
-| Find implementation, callers and behavior in a bounded code area | explorer; paths, symbols and confirmed call/data flow |
-| Retrieve an exact path, symbol or inventory | scout; the requested facts only |
-| Resolve an external API or version fact required by implementation | researcher; primary source, applicable version and unresolved uncertainty |
-| Implement agreed behavior in owned paths | worker; scoped change and any specific blocker |
-| Apply an exact edit recipe | mechanic; the prescribed change only |
-| Compare the result with requirements and direct callers | reviewer or host; one owner per concrete question |
-| Diagnose a reported defect whose cause is unclear | debugger; supported cause and smallest repair direction, no retry-count trigger |
-| Resolve an unsettled design choice in the current task | design_critic; consequence, tradeoff and concrete recommendation |
-| Resolve a disputed finding affecting delivery | finding_validator; confirmed, refuted or unresolved for that finding |
-| Resolve a distinct consequential result question left after ordinary inspection | guardian; that question only, never a routine final gate |
-| Fill a demonstrated test gap in an assigned testing task | test_author; the smallest relevant case in owned test paths |
-| Settle an assigned behavioral question through an existing test or reproduction | tester; actual command and outcome |
-| Execute a necessary exact command list | check_runner; ordered command outcomes, not another tester on the same commands |
-| Track an authorized deployment or long-running operation | Luna max check_runner for an exact bounded status/watch command, or scout for a bounded status retrieval; follow the deployment tracking rule in SKILL.md |
+| An implementable division of work | `conductor` returns what is ready now, who owns the shared decisions, and what result unlocks each dependent branch. In activated Plan mode the host uses its plan even for a small task. |
+| One decision between viable designs | `design_critic` returns the recommended choice, a consequence for an existing caller, and any preference that only the user can settle. |
+| A path, symbol, inventory or known status | `scout` locates it and gives the source. A miss is bounded by where it searched. |
+| How an entry reaches a result in this codebase | `explorer` traces the relevant calls, data and return or storage boundary. When the path alone answers the question, use `scout`. |
+| An external version, API fact or community practice | `researcher` relates a primary source to the version or decision in question. It distinguishes a documented guarantee from an author's experience. |
+| A fully specified edit | `mechanic` locates the targets for each mutually dependent set before editing it. Already correct targets count as satisfied. An unexplained mismatch comes back with the affected locations. |
+| Implementation requiring local engineering judgment | `worker` delivers the behavior through the real entry and preserves agreed interfaces. It returns the connection to the consumer and the basis for its result. |
+| A cause for a concrete observed failure | `debugger` compares explanations against the failing path and identifies the observation that separates the remaining possibilities. |
+| A behavioral question the existing code or tests can exercise | `tester` selects and runs the smallest relevant existing case or reproduction. It checks that the target input actually ran. |
+| A missing regression case | `test_author` finds or writes the case that distinguishes old and required behavior. Assign its focused run in the same packet when an outcome is needed. |
+| Results of exact commands or an existing watch | `check_runner` runs the supplied commands in order and reports their outcomes. A service job's state is a separate observation. |
+| A first assessment of a change against a requirement | `reviewer` traces the specified trigger and directly affected callers. A finding includes a reachable effect or names the fact still needed. |
+| A decision about a particular disputed finding | `finding_validator` compares the competing claims on the relevant input and revision and returns confirmed, refuted or unresolved. |
+| An important result that remains open across existing evidence | `guardian` answers that one question with the decisive evidence or the missing fact. Overall delivery remains with the host. |
 
-Prefer the smallest capable role from the fixed catalog. Use Luna max `scout` for exact retrieval, `mechanic` for prescribed edits and `check_runner` for a necessary exact command list. When several such assignments are independent, dispatch them concurrently instead of keeping them in the host or promoting them to a larger model by default. Do not force uncertain design or implementation into a mechanical packet merely to use Luna; use the appropriate catalog role when its capabilities are needed. Preserve each role's configured model and effort.
+## Decisions in practice
 
-Terra assignments need a clear question or expected behavior and relevant context. Unsettled design decisions return to the host or an existing design/diagnostic role before implementation; do not silently change a role's model.
+- **Two writers, one contract.** The menu writer and the shortcut writer can proceed together once the save command's signature and failure behavior are settled. If each still has to choose how a failed save propagates, give that decision to one owner. A scout can locate shortcut handlers at the same time. Reopen only consumers affected by the answer.
+- **Who chooses the method.** An exact test command goes to `check_runner`. “Does retry create two records?” goes to `tester` if existing cases can answer it. If the concrete missing case is already known and writing it is within scope, send the case and its requested run directly to `test_author`. These are alternative starting points.
+- **One failure, several symptoms.** If failures in three modules reach the same parser, give the cause to one debugger. If they have distinct triggers, inputs and owners, dispatch the ready investigations together. A shared cause discovered later goes to one owner and the other branches keep their useful evidence.
+- **First review, dispute or remaining decision.** A reviewer flags loss of a saved field. If someone shows that older records take a different migration branch, give that exact claim to `finding_validator`. If one query can settle it, use the existing result or the relevant tester. Reserve `guardian` for a remaining consequential question, such as whether accepted migration and rollback results together satisfy the stated recovery requirement.
 
-Use independent checks for important changes only when they answer distinct functional questions, such as changed behavior and its direct caller contract. Provide original requirements and source without asking a checker to endorse another conclusion. The host consolidates the grounds; a concrete disputed finding may need finding_validator, not a vote or a new full review.
+## Evidence behind these choices
 
-Inspect source/results and reuse existing observations first. Do not invent extra work, duplicate checks or add unnecessary tests, security audits, full reviews or refactors for reassurance. This restriction does not limit useful parallel execution of the requested work. An additional diagnostic or checking assignment must resolve an actual in-scope unknown; prefer an existing focused test, and add a case only for an assigned concrete gap. No routine suites, benchmarks, experiments, extra logs or evidence files. Stop when the question is resolved, reuse unaffected results after repairs, and return scope-expanding proposals to the host before acting.
+- In a compiler project, many agents hit the same kernel failure. Comparing independent subsets with a reference compiler made parallel diagnosis useful again. An interface or a discriminating observation can unlock more parallel work than adding writers. Cognition separately describes how independent agents can make incompatible design decisions even when they have the same brief. [Carlini's compiler retrospective](https://www.anthropic.com/research/building-c-compiler) · [Cognition's context analysis](https://cognition.com/blog/dont-build-multi-agents)
+- ECC's author describes how a child can answer a literal search and miss the purpose behind it. Send the decision that will consume its answer, and follow up with the same owner when a specific fact is missing. LangChain's implementation shows how focused research tasks can return condensed findings to a supervisor. Here the answer carries the decisive source location in chat. [ECC on X](https://x.com/affaan/status/2014040193557471352) · [Author's published guide](https://github.com/affaan-m/ECC/blob/67426217e401a69715b04e0916a4fe92aa9405d0/the-longform-guide.md) · [Open Deep Research implementation](https://github.com/langchain-ai/open_deep_research/blob/6532a4176a93cc9bb2102b3d825dcefa560c85d9/src/open_deep_research/deep_researcher.py#L277-L310)
+- Superpowers documented per-task reviews drifting into repository-wide searches and repeating checks. Its implementer template also distinguishes needing more context from being blocked. This skill adopts scoped questions and different responses to those two cases. [Maintainer's review redesign](https://github.com/obra/superpowers/blob/main/docs/superpowers/specs/2026-06-09-sdd-task-scoped-review-dispatch-design.md) · [Implementer template](https://github.com/obra/superpowers/blob/b36e0829c6d0140e93cfef2ca599b1b07d4a7797/skills/subagent-driven-development/implementer-prompt.md)
+- Boris Cherny describes the value of giving a coding agent an observable check. A repository-construction study found that consulting a reference program could recover much of the parallel-agent gain in one experimental setting. Use an existing discriminating check when it answers an open question. Neither source measures this local role catalog. [Cherny on X](https://x.com/bcherny/status/2007179861115511237) · [Study and scope](https://arxiv.org/abs/2611.33893) · [Study repository](https://github.com/cogito233/subagent-study)
+- For decisions requiring frequent exchanges and shared context, retain a single owner and let independent tasks fill the available slots. [Anthropic on keeping work in the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)

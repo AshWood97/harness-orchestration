@@ -1,16 +1,27 @@
-# Bounded task packets
+# Delegating and receiving work
 
-Design reference for ongoing review: [DeepSeek dsh-superagent research prototype](https://github.com/deepseek-ai/dsh-superagent-prototype), especially its execution and authorization documentation. It is experimental and runs on DeepSeek Harness; adapt relevant ideas to Codex and the user's constraints rather than treating it as a runtime dependency.
+The role prompt defines the child's method and permissions. The packet supplies what this child needs to finish the assignment. Use chat for native work.
 
-Each child gets one objective and one narrow direction for this assignment. Use the role's persistent developer instructions for its working method and the task message for current facts. A frontend, service, caller or documentation focus is an assignment, not a new permanent role.
+## A packet the recipient can act on
 
-Include only what the child needs:
+Give the user-facing goal and the narrow result this owner owes. Say who will use the result and which decision it unlocks when those facts change the search or implementation. Include the relevant original requirement, paths or version, established evidence and the observable completion condition. For writers, identify owned files or resources, shared contracts and any concurrent neighbor. Carry over the user's limits. A short packet is sufficient when inputs are settled.
 
-- The question or requested behavior, and the condition that makes it complete.
-- Original user requirements or accurate excerpts that affect the judgment, relevant evidence locations, files/symbols, known interfaces or external versions, and already established results.
-- Read scope, owned edit paths when applicable, dependencies and any concurrently edited neighboring scope.
-- The user's boundaries, including no-tests, read-only or other explicit restrictions.
-- The expected actual result: answer/change, necessary source locations, and a specific unresolved item if one remains.
+For example, a useful `explorer` assignment would be “Trace where keyboard Save Data reaches disk in the desktop client. The menu already preserves the selected profile. The writer needs the first point where the keyboard path drops it. Return the handler, the call into persistence and the relevant field. Read only.” Once the answer is available the writer can reuse it directly.
+
+Dispatch narrow work with `fork_turns="none"` when supported. Send the exact recipe to `mechanic` and the exact command, working directory and completion condition to `check_runner`. When a child has enough information to start, dispatch it immediately. If context is missing from the packet, the child tells the host which fact it needs and what work it has already finished.
+
+## What the host does with the reply
+
+| Child's actual situation | Host action |
+| --- | --- |
+| An answer or change is complete | Use the returned path, behavior or observed result. Pass the decision and relevant evidence to its actual consumer. |
+| One input or interface decision is missing | Retrieve it from the request, source or responsible owner. Use `send_message` for a running child or `followup_task` for a finished child whose context still fits. Only the user's own decision or an actual scope change goes back to the user. |
+| A useful part is complete and another part failed | Keep the completed part. Identify the cause, affected work and next authorized repair. If a shared input changes, notify and recheck only the affected consumers. |
+| A command finished while the operation continues, or its outcome is unknown | Keep the session or job identifier and last observed service state. Follow the same operation to the requested terminal condition. Reconcile a lost response before any resubmission that could repeat a write. |
+
+Reports can be ordinary prose. Return the answer, what it rests on, and any material gap. Use a direct source location or a short observation so the next owner can use it without replaying an entire transcript. On a correction, pass the changed requirement to the active owner. When repeated exchanges expose a shared decision, put the dependent work under one owner and continue independent branches. A result based on the earlier requirement still describes that earlier work.
+
+Children work only on their packet and return useful further subdivisions to the host. Read-only roles deliver evidence. Writers keep within their assigned ownership. For a command that needs to accept messages while running, use a short initial yield and preserve the session. Select wait intervals that allow timely follow-up while avoiding duplicate polling. Each user request retains its own limits on scope, tests and side effects.
 
 ## Cross-application handoff
 
@@ -22,14 +33,4 @@ The host retains overall budget and assigns portions for external sessions, inte
 
 For requested persistent cross-application coordination, keep only the minimum recovery state outside the repository: task and attempt identity, real session references, current ownership, dependency and delivery revisions, accepted results and pending interactions. Reconcile an uncertain submission in the original host before retrying. A late result from a superseded attempt does not replace the current result or unblock downstream work. When an interface or delivery changes, invalidate only affected consumers and checks; if the impact is unknown, recheck direct consumers. Do not treat a base commit alone as identifying uncommitted changes.
 
-Use a fresh child with only the packet context (`fork_turns="none"`) for narrow assignments when the runtime supports it. Reuse the same child for a continuation that benefits from its existing context. Do not forward unrelated conversation history. Prefer the smallest capable catalog role; for mechanic, provide the exact edit recipe, and for check_runner, the exact ordered command list. For an additional diagnostic or checking assignment, identify the concrete in-scope question and why existing inspection/results do not settle it. Selecting agents for already authorized work does not require the user to name them or approve the agent count; it never overrides a user prohibition.
-
-The host's summary must not add requirements or override the user's original intent. If essential original context is unavailable, the child reports what is missing to the host instead of treating the summary as complete.
-
-Route a user's correction or related follow-up to its existing owner when it fits; reuse the child when possible instead of starting duplicate work. If frequent exchanges reveal that a work unit needs shared context or continuous judgment, the host adjusts its boundary rather than repeatedly handing it between owners. A child returns input concerning another task or beyond its assignment to the host for routing and scope decisions. Related context alone does not expand authorization; honor explicit new user instructions and existing constraints.
-
-When a long-running command may need to receive follow-ups, start it with a short yield and retain its session. While it runs, use short waits (about 5 seconds when the runtime permits), handle delivered messages between waits, and continue the same session to its actual result. Do not restart the command just to check progress. Tool calls can delay message delivery, so do not promise a response deadline.
-
-Native children execute only their packet and return useful further subdivisions to the host for dispatch. Their no-delegation boundary applies to those children, not to host parallelism or ZCode's configured internal agents. Writers modify only owned paths and preserve other edits. Planners, researchers and reviewers remain read-only; a finding is not permission to repair it. A missing interface decision or required input is a specific blocker to return to the host, not a reason to invent broader behavior or change models.
-
-Return the actual result, key supporting evidence and its locations, and unresolved questions; avoid a bare conclusion or entire tool output when a concise result suffices. Separate confirmed facts from inferences. Distinguish completed work, waiting for a necessary result and blocked work; do not claim completion while a command or subtask needed for the delivery conclusion is still running. For assigned commands, give the command and observed outcome in chat. Stop once the completion condition is met. Do not create a packet file, hashes, signatures, evidence bundle, log or receipt unless the user explicitly requested that output within the skill's execution boundary. Minimum recovery state for a requested cross-application run is the exception described above, not a replacement native ledger.
+Design reference for ongoing review: [DeepSeek dsh-superagent research prototype](https://github.com/deepseek-ai/dsh-superagent-prototype), especially its execution and authorization documentation. It is experimental and runs on DeepSeek Harness; adapt relevant ideas to Codex and the user's constraints rather than treating it as a runtime dependency.

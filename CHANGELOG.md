@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased — Codex Native Orchestration
+## Unreleased — Codex orchestration
 
-- Raise concurrent capacity to nine subagents plus one host for both manual invocation and Ultra, subject to runtime capacity.
+- Update Native's 14 role prompts for dependency-aware dispatch, owner-to-consumer handoffs, focused review and tracking long-running jobs to an observed outcome.
+- Set the Native roster to four GPT-6.2 Astra / xhigh roles, three GPT-6.2 Sol / xhigh roles and seven GPT-6.2 Sol / medium roles. Run up to nine children within runtime capacity.
+- Add the 28-role UE + Blender Studio skill with production recipes, lightweight tools and links to engine documentation.
+- Route GPT-6.2 Sol Ultra to Native and GPT-6.2 Astra Ultra to Studio when proactive delegation is active. Both skills can also be selected manually.
 
 ## ZCode Turbo 2.0 — 2026-10-31
 

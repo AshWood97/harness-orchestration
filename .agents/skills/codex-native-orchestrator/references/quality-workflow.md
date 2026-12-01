@@ -1,11 +1,24 @@
 # Focused checking and completion
 
-Plan the requested behavior, implement the smallest change, then inspect the actual result against that requirement and directly affected callers. Reuse existing source observations and completed work. Checking is not an invitation to invent extra tests, builds, security audits, defensive code, compatibility layers, future abstractions or duplicate checking work. Useful parallel agents may execute distinct in-scope assignments; delegation itself is not extra work or a reason to ask for approval.
+Start with the user's observable requirement. The host or reviewer traces the actual entry point to the consumer. For a read-only review, report what that trace establishes and any reachable defect. For implementation, the host owns the result across any split.
 
-Assign one owner per concrete checking question: the host or a reviewer. An important change may justify independent checks of distinct functional questions, such as implementation behavior and its caller contract. Give those checkers the original requirements and relevant source before other conclusions. The host consolidates their grounds without repeating the inspections or deciding by majority vote. Task size or "more reliable" alone does not justify another checker.
+## Match the claim to the evidence
 
-A finding needs a concrete trigger, path/symbol, actual impact and source basis. Missing tests, hashes, future protections or process artifacts alone are not defects. A specific important behavior that cannot be settled from inspection may justify the smallest assigned test or reproduction within the user's task; explicit no-tests/read-only instructions still apply. Do not invent full-suite requirements or automatic test-author/tester chains.
+| Observation | What it establishes |
+| --- | --- |
+| Source shows a caller reaches a changed handler | That path is wired in the inspected code. Identify a remaining runtime dependency if it matters to the request. |
+| An existing check ran the target input and asserted its consequence | The behavior covered by that input and assertion was exercised. A skipped case, empty selection or setup failure leaves that question open. |
+| A status query returned successfully | The query worked. Read the state of the specified job to distinguish queued, running, successful and failed work. |
+| Two branches passed their own checks | Their separate results are available. At integration, inspect the actual caller and producer together. Reuse a result that already exercised that combination. |
 
-Review remains read-only. A review-only request delivers findings and never authorizes repairs. During an implementation task, the writer fixes concrete in-scope defects; inspect only the repair and directly affected paths and reuse unchanged conclusions. Re-run a check only when its relevant input changed. Resolve a material disputed finding through finding_validator when necessary, not another whole review. Guardian answers a distinct unresolved result question only and is never a routine final gate.
+For example, a deployment lookup can exit 0 and return `in_progress`. Report the successful lookup and the pending deployment. If the same run later reports `completed` with conclusion `failure`, report the terminal failure and any reason the service actually returned. A different successful run answers a different question.
 
-Deliver when the requested behavior is complete and no concrete in-scope issue remains. Report actual changes, the focused inspection and real unresolved limitations concisely. Do not add a verification layer, test report, hash, log archive, sign-off document, diagnostic role or extra review for reassurance. For an action beyond the user's scope, stop that action, ask “我想加 X，因为 Y，是否允许？”, and wait.
+If an important claim remains open and execution is authorized, use the smallest existing observation that would distinguish the two outcomes. Examples include reopening the saved record through the normal reader, exercising the reported failing input, or querying the exact deployment. Use a reference implementation when one already exists and the disputed behavior is comparable. Additional tests need a concrete gap. Respect read-only, no-tests and scope limits.
+
+## Resolve findings
+
+A reviewer returns the trigger, reached location, requirement and observable consequence. If the necessary fact is missing, identify it precisely. The host supplies original requirements and source so reviewers of distinct questions can form independent judgments. A concern tied to another branch goes to its owner only when it affects the user's goal.
+
+Use `finding_validator` when a specific finding is contested. First reconcile differences in input, version or caller. For `guardian` give the remaining question, why it matters to the requested result and the existing evidence to synthesize. It answers that question. The host decides overall completion. Ordinary delivery does not require either specialist.
+
+During implementation, return a supported in-scope defect to the writer. Reuse existing passing checks on unaffected inputs and revisit the changed behavior and its direct consumers. Deliver the result and material limits once the request is satisfied. Do not attach a new test matrix, audit, sign-off, evidence file or digest as a routine final step. The skill's explicit-request-and-actual-consumer rule applies to hashing.

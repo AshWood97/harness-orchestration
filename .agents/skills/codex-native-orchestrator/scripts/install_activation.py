@@ -1,10 +1,12 @@
-"""Install or check the bounded Ultra/manual entrypoint in personal AGENTS.md."""
+"""Install or check the personal orchestration entrypoint and resolve its Ultra route."""
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
 
 START = '<!-- codex-native-orchestrator:activation:start -->'
@@ -12,15 +14,47 @@ END = '<!-- codex-native-orchestrator:activation:end -->'
 
 
 def render_block(skill_dir: Path) -> str:
-    skill_dir = skill_dir.resolve()
+    skill_dir = skill_dir.absolute()
     if not (skill_dir / 'SKILL.md').is_file():
-        raise ValueError('Install codex-native-orchestrator before adding its entrypoint')
+        raise ValueError('Install codex-native-orchestrator for manual Native and Native Ultra before adding the entrypoint')
     template = (skill_dir / 'references/activation.md').read_text(encoding='utf-8')
-    if template.count(START) != 1 or template.count(END) != 1 or template.count('{{SKILL_PATH}}') != 1:
+    paths = {
+        '{{SKILL_PATH}}': skill_dir / 'SKILL.md',
+        '{{STUDIO_PATH}}': skill_dir.parent / 'ue-blender-studio/SKILL.md',
+        '{{ROUTER_PATH}}': skill_dir / 'scripts/install_activation.py',
+        '{{ACTIVATION_HOME}}': skill_dir.parent.parent,
+    }
+    if not paths['{{ROUTER_PATH}}'].is_file():
+        raise ValueError('Install codex-native-orchestrator/scripts/install_activation.py for Ultra preset routing')
+    if any(template.count(marker) != 1 for marker in (START, END, *paths)):
         raise ValueError('Activation template markers or path placeholder are invalid')
     if template.index(START) > template.index(END):
         raise ValueError('Activation template markers are out of order')
-    return template.replace('{{SKILL_PATH}}', (skill_dir / 'SKILL.md').as_posix()).strip()
+    for marker, path in paths.items():
+        template = template.replace(marker, path.as_posix())
+    return template.strip()
+
+
+def current_route(codex_home: Path, thread_id: str | None) -> str:
+    """Read only this chat's selected preset. The host checks the live delegation policy."""
+    if not thread_id:
+        return 'unknown'
+    database = codex_home.expanduser().resolve() / 'state_5.sqlite'
+    try:
+        with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=2)) as db:
+            selection = db.execute(
+                'SELECT model, reasoning_effort FROM threads WHERE id = ?', (thread_id,)
+            ).fetchone()
+    except sqlite3.Error:
+        return 'unknown'
+    if not selection or not all(selection):
+        return 'unknown'
+    model, effort = selection
+    if effort != 'ultra':
+        return 'manual-only'
+    if model == 'gpt-6.2-astra':
+        return 'ue-blender-studio'
+    return 'codex-native-orchestrator'
 
 
 def merge_block(original: bytes, block: str) -> bytes:
@@ -49,8 +83,12 @@ def configure(codex_home: Path, apply: bool = False) -> dict:
     original = target.read_bytes() if target.exists() else b''
     desired = merge_block(original, block)
     changed = original != desired
+    studio_entry = skill_dir.parent / 'ue-blender-studio/SKILL.md'
+    studio_installed = studio_entry.is_file()
     result = {'ok': not changed, 'ultra_ready': not changed, 'changed': changed,
-              'path': str(target), 'skill_path': str(skill_dir / 'SKILL.md')}
+              'path': str(target), 'skill_path': str(skill_dir / 'SKILL.md'),
+              'astra_ultra_ready': not changed and studio_installed,
+              'astra_ultra_skill_path': str(studio_entry)}
     if apply and changed:
         fd, temporary = tempfile.mkstemp(prefix='.AGENTS.', dir=codex_home)
         try:
@@ -64,15 +102,20 @@ def configure(codex_home: Path, apply: bool = False) -> dict:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
-        result.update(ok=True, ultra_ready=True)
+        result.update(ok=True, ultra_ready=True, astra_ultra_ready=studio_installed)
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--codex-home', type=Path, default=Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')))
-    parser.add_argument('--apply', action='store_true', help='Merge only the marked activation block; default checks without writing')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--apply', action='store_true', help='Merge only the marked activation block; default checks without writing')
+    action.add_argument('--current-route', action='store_true', help='Print the route for CODEX_THREAD_ID without changing any settings')
     args = parser.parse_args(argv)
+    if args.current_route:
+        print(current_route(args.codex_home, os.environ.get('CODEX_THREAD_ID')))
+        return 0
     try:
         result = configure(args.codex_home, apply=args.apply)
     except (OSError, ValueError, UnicodeError) as exc:

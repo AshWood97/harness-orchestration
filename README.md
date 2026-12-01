@@ -18,6 +18,7 @@ Plan dependencies, delegate independent work, and inspect concrete results—wit
 | Integration | Start here | Execution model |
 | --- | --- | --- |
 | Codex Native | [Install and invoke the skill](#安装) | 14 named roles; fixed role models; up to nine concurrent subagents plus the host |
+| UE + Blender Studio | [Install and run](#ue--blender-studio) | 28 specialist roles with direct dispatch or production planning |
 | Qoder / Qoder CN | [Plugin host setup](qoder/README.md) | 14 independent roles; session model inheritance; optional five-person core team |
 | ZCode | [Role package and installer](zcode/README.md) | One proactive orchestration configuration, with ten custom and two built-in roles |
 | Codex → Qoder CN | [Desktop workflow](.agents/skills/codex-qoder/SKILL.md) | Codex coordinates visible Qoder CN desktop tasks |
@@ -38,15 +39,14 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 
 ## 中文
 
-这个仓库提供三个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
+这个仓库提供四个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
 
 | Skill | 用途 |
 | --- | --- |
 | [Codex Native Orchestration](.agents/skills/codex-native-orchestrator/SKILL.md) | 由规划者按需选择原生 Codex 角色，完成实现与检查。 |
+| [UE + Blender 大型游戏工作室](.agents/skills/ue-blender-studio/SKILL.md) | 按制作阶段派发 UE、Blender、美术、玩法、测试与交付岗位。 |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | 通过 ZCode 桌面执行任务，并由 Codex 验收。 |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | 在 Qoder CN 桌面创建或续接可见任务，由 Codex 验收。 |
-
-**v1.0.0** 更新 Native 的 14 个角色：Astra 负责规划和复杂判断，Terra 负责四类高频执行任务，并强化独立任务并发与窄范围提示词。手动技能与 Ultra 使用同一套编排。旧发布编号统一为 v0.x；v0.5.0 引入了专用的 Codex ZCode 接入。
 
 ### 安装
 
@@ -57,6 +57,7 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 路径：.agents/skills/codex-native-orchestrator
       .agents/skills/codex-zcode
       .agents/skills/codex-qoder
+      .agents/skills/ue-blender-studio
 ```
 
 skill 安装到 `${CODEX_HOME:-~/.codex}/skills/`。已有同名安装时先检查个人改动。Codex ZCode 使用本机 ZCode 桌面应用和当前运行时的原生电脑控制工具；执行任务不需要安装或注册旧 bridge/MCP。旧 bridge 文件及配置不会由此技能自动卸载或更改。
@@ -71,50 +72,31 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 通过 ZCode 桌面创建可见任务并保留原生历史；未指定执行模型时保留界面当前选择，指定时在界面选择。派单、跟踪、权限处理和续接都使用桌面界面，不使用旧 MCP、bridge 脚本或 app-server。普通稳定任务默认每 5 分钟巡检，符合条件时退至 10 分钟；关键依赖为 3 分钟，交互或收尾仅短时加频。Luna 合并汇报，主控减少无新交付时的重复检查；巡检周期不等于模型调用周期。操作与控制权交接详见 [skill](.agents/skills/codex-zcode/SKILL.md) 和[桌面操作参考](.agents/skills/codex-zcode/references/operations.md)。
 
-### Native 角色与流程
-
-默认流程是 **充分考虑的计划 → 最小实现 → 针对具体问题检查一次 → 有问题修改、没问题放行**。简单任务留在主会话；复杂任务分派确实需要完成的部分。每个检查问题由一个负责人处理，主会话汇总；修复后只看修复和直接影响。用户只要求 Review 时保持只读。
+### Native 角色与使用
 
 | 角色 | 模型 | 推理强度 |
 | --- | --- | --- |
 | conductor、design_critic、debugger、guardian | `gpt-6.2-astra` | `xhigh` |
-| explorer、researcher、worker、tester | `gpt-6.1-terra` | `max` |
-| reviewer、finding_validator、test_author | `gpt-6.2-sol` | `max` |
-| scout、mechanic、check_runner | `gpt-6-luna` | `max` |
+| reviewer、finding_validator、test_author | `gpt-6.2-sol` | `xhigh` |
+| explorer、researcher、worker、tester、scout、mechanic、check_runner | `gpt-6.2-sol` | `medium` |
 
-保留 14 种角色，不增加永久角色。多角色任务先由 **Conductor 评估依赖并选择实际需要的角色**，主会话负责派遣；同一角色可以有多个不同范围的实例。简单任务、root-only 和禁止子代理的任务留在主会话。专项角色按具体问题选择，不要求用户逐个点名，也不运行整个角色目录。
+主会话派发能独立完成的任务，最多同时运行 9 个子代理。派单给出可观察的结果、所有权和接手者。各分支使用同一份已定接口。主会话核对从用户入口到实际结果的路径。部署跟踪区分查询结果与部署状态。[14 岗派单指南](.agents/skills/codex-native-orchestrator/references/routing.md)
 
-优先选择能胜任任务的最小模型角色：定点查找交给 Luna max 的 scout，按明确方案修改交给 mechanic，必要且命令已确定的检查交给 check_runner；需要其他能力时使用相应固定角色，不擅自改变角色模型。已有任务内创建、复用或增加子代理是执行方式，不是扩大范围，无需仅因代理数量再次确认。Native 子代理不再委派的规则只约束这些子代理，不限制主会话并行派发，也不禁止 ZCode 使用已配置的内部子代理。
+把仓库中 `.agents/skills/codex-native-orchestrator/roles/*.toml` 复制到个人 `CODEX_HOME/agents`。按[角色清单](.agents/skills/codex-native-orchestrator/codex-native-orchestrator.json)把 `config_values` 合并到个人 `CODEX_HOME/config.toml`，保留其他键和主会话模型。开始新会话加载角色。
 
-最多同时运行 **9 个子代理，加上 1 个主控共 10 个**，实际并发受运行时容量限制。输入齐备、依赖已完成且无写入冲突的必要任务尽量并行，空位出现后接续就绪任务。独立模块的探索、资料研究及接口已确定的独立文件实现都可并发，共享写入和依赖保持有序。
+### UE + Blender 工作室
 
-每个角色提示词明确职责、输入、工作方法、结果格式、停止条件和执行边界；任务书再给出一个目标、窄方向、相关上下文和文件范围。减少无关历史，并在上下文仍适合时复用子代理。重要改动可从不同的具体功能角度独立检查，先看原始需求和代码，再参考其他结论；不投票、不重复全量 review、不设置自动最终 Guardian。
+从菜单选择 **UE + Blender 大型游戏工作室**，或使用 `$ue-blender-studio`。工作室有 28 个岗位，制作人和总监使用 Astra / `xhigh`。Sol 专业岗按任务使用 `xhigh` 或 `medium`。最多同时运行 9 个子代理。岗位提示词、制作配方和工具在技能目录；离线知识库由各自的本机安装维护。[岗位名册](.agents/skills/ue-blender-studio/references/roles.md) · [知识库设置](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
 
-编排启用时，若已授权任务要求跟踪部署等操作直至结果，由 Luna `max` 的 `check_runner` 或 `scout` 负责例行状态跟踪，主会话保留总体责任并处理结果；优先使用事件通知，遵守用户指定的间隔与不委派限制。
+### Codex Ultra 入口
 
-尽量少做额外测试：先读源码和结果、复用已有观察；重要行为无法据此判断时才安排最小针对性检查，优先现有用例，确有具体缺口才补测试。限制的是以“更稳妥”为由新增无用工作、重复检查、不必要的测试或全量审查，以及主动安全审查、防御性包装、兼容层、未来抽象和额外校验层；鼓励完成既定任务所需的有效并行。用户明确的不测试、只读等限制优先遵守。
-
-默认禁止 hash/checksum/指纹/签名与额外产物。仅当用户明确要求发布校验、去重、缓存命中或对照已知摘要做拒绝，且结果实际用于该操作时才计算。超出用户任务范围的动作先问一句“我想加 X，因为 Y，是否允许？”，等答复再做。详见[执行规则](.agents/skills/codex-native-orchestrator/SKILL.md)。
-
-将 `.agents/skills/codex-native-orchestrator/roles/*.toml` 放到个人 `CODEX_HOME/agents`，把清单中的 `config_values` 合并到 `CODEX_HOME/config.toml`，保留其他设置和用户选择的主模型。不要追加重复 TOML 键。开始新会话加载更新后的提示词。
-
-#### 技能与 Ultra 入口
-
-从技能菜单选择 **Codex Native Orchestration** 或直接用 `$codex-native-orchestrator` 加任务，手动启用。普通/Max 不按任务内容自动启用。
-
-Ultra 自动入口仅以当前受信 runtime/developer 的 **“Proactive multi-agent delegation is active”** 指令为准；适合分工的项目任务自动加载技能，简单任务仍留在主会话。文字 `ultra`、截图、完整权限和历史使用均不算启用信号。主会话模型和深度不变。**两种入口加载同一份 14 角色清单、固定模型和九子代理并发规则**：Astra/xhigh Conductor 评估，主会话派遣所需角色，包括上述四个 Terra/max 角色。没有固定的 Tester → Reviewer → Guardian 流水线。
-
-实际选择 **Codex ZCode**、用 `$codex-zcode` 加任务或直接要求使用 ZCode 时，该选择优先于 Ultra 的自动 Native 路由；只是讨论、引用或检查 ZCode 不算启用。
-
-安装后可将带标记的入口合并到个人 `CODEX_HOME/AGENTS.md`，保留其他规则；不加 `--apply` 时只显示是否需要更新：
+在当前运行时启用主动委派时，GPT-6.2 Sol Ultra 默认加载 Native，GPT-6.2 Astra Ultra 默认加载 UE + Blender 工作室。显式选中的技能优先。工作室可单独手动使用；需要两种 Ultra 自动入口时，安装两套技能并启用下列全局入口。
 
 ```sh
 python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
 ```
 
-安装脚本不计算摘要，不生成备份凭据或日志。
-
-旧持久 CLI runner、哈希证据机制和自动最终 gate 已移除，以及只服务于这些机制的 schema/测试。旧 `native-begin`、`native-gate`、`run`、`revise-run` 等控制器命令不再提供；工作直接由原生 agent 工具协调。旧运行记录不改动，续接时复用已有计划和结论，不迁移、不重复执行，也不默认生成新账本。
+安装器更新个人 `AGENTS.md` 的标记区块。去掉 `--apply` 可预览状态。其他档位可从技能菜单或用 `$codex-native-orchestrator` 手动启用通用编排。[入口规则](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode 角色编排
 
@@ -136,15 +118,14 @@ CI 覆盖 Native、Qoder、ZCode 与跨应用协调的相关变更，运行配�
 
 ## English
 
-This repository provides three Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
+This repository provides four Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
 
 | Skill | Purpose |
 | --- | --- |
 | [Codex Native Orchestration](.agents/skills/codex-native-orchestrator/SKILL.md) | Let the planner select native Codex roles for scoped implementation and inspection. |
+| [UE + Blender Studio](.agents/skills/ue-blender-studio/SKILL.md) | Dispatch Unreal, Blender, art, gameplay, QA, and release specialists. |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | Run visible tasks through the ZCode desktop and have Codex inspect results. |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | Create or continue visible Qoder CN desktop tasks and have Codex inspect results. |
-
-**v1.0.0** updates Native's 14 roles: Astra handles planning and difficult judgments, Terra handles four frequent execution roles, and focused prompts support concurrent independent assignments. Manual and Ultra entrypoints share the same orchestration. Historical releases use v0.x numbering; v0.5.0 introduced the dedicated Codex ZCode integration.
 
 ### Install
 
@@ -155,6 +136,7 @@ Repository: AshWood97/harness-orchestration
 Paths: .agents/skills/codex-native-orchestrator
        .agents/skills/codex-zcode
        .agents/skills/codex-qoder
+       .agents/skills/ue-blender-studio
 ```
 
 Skills install into `${CODEX_HOME:-~/.codex}/skills/`. Inspect an existing installation before replacing personal changes. Codex ZCode uses the local ZCode desktop app and the current runtime's native computer-control tools; executing tasks does not require installing or registering the old bridge/MCP. The skill does not automatically uninstall or change existing bridge files or configuration.
@@ -171,42 +153,29 @@ Create visible tasks in the ZCode desktop and preserve their native history. Kee
 
 ### Native roles and workflow
 
-Use **plan → implement → inspect each concrete question once → fix concrete issues or deliver**. Understand the requirements and relevant source before editing. Keep simple work in the host and delegate necessary parts of the request. Assign one owner per checking question; the host consolidates the results. After a repair, inspect that repair and its effects; reuse unchanged conclusions. Review-only requests never authorize edits.
-
 | Roles | Model | Effort |
 | --- | --- | --- |
 | conductor, design_critic, debugger, guardian | `gpt-6.2-astra` | `xhigh` |
-| explorer, researcher, worker, tester | `gpt-6.1-terra` | `max` |
-| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `max` |
-| scout, mechanic, check_runner | `gpt-6-luna` | `max` |
+| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `xhigh` |
+| explorer, researcher, worker, tester, scout, mechanic, check_runner | `gpt-6.2-sol` | `medium` |
 
-Keep 14 role types without adding permanent roles. For multi-role work, **Conductor assesses dependencies and selects the roles needed**, and the host dispatches them. A role may have several instances with different scopes. Simple work, root-only and no-subagent requests remain in the host. Specialists answer concrete questions; the user need not name each role. Do not run the entire catalog.
+The host dispatches independent assignments across up to nine concurrent children. Each assignment identifies the observable result, owner, and consumer. Related branches share settled interfaces. The host checks the normal user entry through to its result. Release tracking distinguishes a successful query from the job state. [14-role dispatch guide](.agents/skills/codex-native-orchestrator/references/routing.md)
 
-Prefer the smallest capable catalog role: Luna max scout for exact retrieval, mechanic for prescribed edits, and check_runner for necessary exact command lists. Use the other fixed roles when their capabilities are needed; do not silently change role models. Creating or reusing agents for already requested work is an execution choice, not scope expansion, and needs no separate approval merely because of agent count. The no-delegation rule for Native children applies only to those children; it does not prohibit host parallelism or ZCode's configured internal agents.
+Copy `.agents/skills/codex-native-orchestrator/roles/*.toml` to personal `CODEX_HOME/agents`. Merge `config_values` from the [role manifest](.agents/skills/codex-native-orchestrator/codex-native-orchestrator.json) into personal `CODEX_HOME/config.toml`, preserving other settings and the host model. Start a new session to load the roles.
 
-Run up to **nine subagents concurrently, for ten agents with the host**, within actual runtime capacity. An assignment is ready when inputs are available, dependencies are satisfied and writes do not conflict. Dispatch useful ready work together and refill freed slots. Independent exploration, research and edits to separately owned files with settled interfaces can run concurrently. Order shared writes and dependencies.
+### UE + Blender Studio
 
-Each role prompt specifies responsibility, inputs, method, result, stopping conditions and execution boundaries. Each assignment adds one objective, a narrow direction, relevant context and owned paths. Avoid unrelated history; reuse a child when its context still fits. Important changes may receive independent checks of distinct concrete functional questions, using original requirements and source before other conclusions. No voting, duplicate full reviews or automatic final Guardian.
+Select **UE + Blender 大型游戏工作室** in the skill menu or invoke `$ue-blender-studio`. The studio has 28 roles. Producers and directors use Astra / `xhigh`. Sol specialists use `xhigh` or `medium` according to the assignment. Up to nine subagents run concurrently. The skill includes role prompts, production recipes, and tools. Offline knowledge is maintained separately on each installation. [Role roster](.agents/skills/ue-blender-studio/references/roles.md) · [Knowledge setup](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
 
-When orchestration is active and an authorized task includes tracking a deployment or similar operation to its outcome, delegate routine status tracking to a Luna `max` `check_runner` or `scout`. The host retains overall responsibility and handles results; prefer event notifications and respect user-specified intervals and no-subagent restrictions.
+### Codex Ultra entrypoints
 
-Minimize extra testing: inspect source/results and reuse observations first. Choose the smallest targeted check only for important unresolved behavior, preferring existing cases and adding tests only for a concrete gap. Limit unnecessary work, duplicate checking, unnecessary tests or full reviews, unsolicited security audits, defensive wrappers, compatibility layers, future abstractions and extra verification layers added for reassurance; encourage useful parallel execution of the requested work. Explicit no-tests and read-only instructions take precedence.
+When the current runtime enables proactive delegation, GPT-6.2 Sol Ultra defaults to Native and GPT-6.2 Astra Ultra defaults to UE + Blender Studio. An explicitly selected skill takes precedence. The Studio works as a standalone manual skill. For both automatic Ultra entrypoints, install both skills and apply the personal entrypoint.
 
-Do not calculate hashes, checksums, fingerprints or signatures unless the user explicitly requests published checksums, deduplication, cache-hit decisions or known-digest rejection and the result serves that operation. Do not create extra files or logs for traceability. Ask before a scope-expanding action, then wait. See the [skill](.agents/skills/codex-native-orchestrator/SKILL.md).
+```sh
+python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
+```
 
-Place the role TOMLs in personal `CODEX_HOME/agents` and merge the manifest's `config_values` into personal `CODEX_HOME/config.toml`. Preserve unrelated settings and the user's host model; avoid duplicate keys. Start a new session to load updated prompts.
-
-#### Manual and Ultra entrypoints
-
-Keep `allow_implicit_invocation: false`. Select **Codex Native Orchestration** in the skill menu or directly invoke `$codex-native-orchestrator` with a task. Ordinary/Max task matching does not activate it.
-
-The Ultra entrypoint requires the current trusted runtime/developer instruction **"Proactive multi-agent delegation is active"**. It loads the skill for suitable repository work while simple tasks remain in the host. Text saying `ultra`, screenshots, permissions, saved settings and past usage are not activation. **Both entrypoints load the same 14-role manifest, fixed models and nine-subagent concurrency rules**: Astra/xhigh Conductor assesses multi-role work, and the host dispatches the selected roles, including the four Terra/max roles above. Preserve the user's host model and effort. No fixed Tester/Reviewer/Guardian chain is imposed. Delegated children do not orchestrate.
-
-Selecting **Codex ZCode**, invoking `$codex-zcode` with a task, or directly asking to use ZCode takes priority over automatic Native routing in Ultra. Discussion, quotations and requests to inspect ZCode do not activate that override.
-
-Run `python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply` to merge the marked personal AGENTS.md entrypoint, preserving other guidance. Omit `--apply` for a read-only check. It creates no digest, backup receipt or log.
-
-The old persistent CLI runner, hash evidence machinery and automatic final gate have been removed, together with their dedicated schemas/tests. The old controller commands, including `native-begin`, `native-gate`, `run` and `revise-run`, are no longer available. Coordinate work through native agent tools. Historical run files remain untouched; reuse useful plans and results without a migration layer or replacement ledger.
+The installer updates the marked section in personal `AGENTS.md`. Omit `--apply` to check its status. Other presets can select Native from the skill menu or use `$codex-native-orchestrator`. [Entrypoint rules](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode role orchestration
 

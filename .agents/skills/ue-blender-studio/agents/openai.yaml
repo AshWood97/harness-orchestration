@@ -1,0 +1,6 @@
+interface:
+  display_name: "UE + Blender 大型游戏工作室"
+  short_description: "调度游戏制作岗位，从原创标杆、问题定位到单机和手游的可玩版本与量产"
+  default_prompt: "使用 $ue-blender-studio 为本次 UE 与 Blender 任务调度对应岗位，按现有素材和玩家目标决定从哪里开工，依本次授权交付。"
+policy:
+  allow_implicit_invocation: false

@@ -1,7 +1,7 @@
 interface:
   display_name: "Codex Native Orchestration"
   short_description: "Assess tasks and select the roles they need"
-  default_prompt: "Use $codex-native-orchestrator to assess the task, select the necessary roles, implement and inspect the result while minimizing extra tests."
+  default_prompt: "Use $codex-native-orchestrator to carry out my request with the appropriate roles and report the outcome within the scope I gave."
 
 policy:
   allow_implicit_invocation: false

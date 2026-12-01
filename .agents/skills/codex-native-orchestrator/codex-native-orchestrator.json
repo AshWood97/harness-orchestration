@@ -20,22 +20,22 @@
       "requires_explicit_request": false
     },
     "explorer": {
-      "model": "gpt-6.1-terra",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "researcher": {
-      "model": "gpt-6.1-terra",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "worker": {
-      "model": "gpt-6.1-terra",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
@@ -49,28 +49,28 @@
     },
     "test_author": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "max",
+      "reasoning_effort": "xhigh",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
     },
     "tester": {
-      "model": "gpt-6.1-terra",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
     },
     "reviewer": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "max",
+      "reasoning_effort": "xhigh",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "finding_validator": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "max",
+      "reasoning_effort": "xhigh",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
@@ -90,22 +90,22 @@
       "requires_explicit_request": false
     },
     "scout": {
-      "model": "gpt-6-luna",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "mechanic": {
-      "model": "gpt-6-luna",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
     },
     "check_runner": {
-      "model": "gpt-6-luna",
-      "reasoning_effort": "max",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
@@ -133,7 +133,7 @@
     "agents.enabled": true,
     "agents.max_concurrent_threads_per_session": 9,
     "agents.default_subagent_model": "gpt-6.2-sol",
-    "agents.default_subagent_reasoning_effort": "max"
+    "agents.default_subagent_reasoning_effort": "medium"
   },
   "installation_scope": "global",
   "quality_policy": {

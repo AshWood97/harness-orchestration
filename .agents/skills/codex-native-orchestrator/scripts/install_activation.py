@@ -18,21 +18,11 @@ def render_block(skill_dir: Path) -> str:
     if not (skill_dir / 'SKILL.md').is_file():
         raise ValueError('Install codex-native-orchestrator for manual Native and Native Ultra before adding the entrypoint')
     template = (skill_dir / 'references/activation.md').read_text(encoding='utf-8')
-    paths = {
-        '{{SKILL_PATH}}': skill_dir / 'SKILL.md',
-        '{{STUDIO_PATH}}': skill_dir.parent / 'ue-blender-studio/SKILL.md',
-        '{{ROUTER_PATH}}': skill_dir / 'scripts/install_activation.py',
-        '{{ACTIVATION_HOME}}': skill_dir.parent.parent,
-    }
-    if not paths['{{ROUTER_PATH}}'].is_file():
-        raise ValueError('Install codex-native-orchestrator/scripts/install_activation.py for Ultra preset routing')
-    if any(template.count(marker) != 1 for marker in (START, END, *paths)):
+    if template.count('{{SKILL_PATH}}') != 1 or any(template.count(marker) != 1 for marker in (START, END)):
         raise ValueError('Activation template markers or path placeholder are invalid')
     if template.index(START) > template.index(END):
         raise ValueError('Activation template markers are out of order')
-    for marker, path in paths.items():
-        template = template.replace(marker, path.as_posix())
-    return template.strip()
+    return template.replace('{{SKILL_PATH}}', (skill_dir / 'SKILL.md').as_posix()).strip()
 
 
 def current_route(codex_home: Path, thread_id: str | None) -> str:
@@ -49,11 +39,9 @@ def current_route(codex_home: Path, thread_id: str | None) -> str:
         return 'unknown'
     if not selection or not all(selection):
         return 'unknown'
-    model, effort = selection
+    _, effort = selection
     if effort != 'ultra':
         return 'manual-only'
-    if model == 'gpt-6.2-astra':
-        return 'ue-blender-studio'
     return 'codex-native-orchestrator'
 
 
@@ -73,9 +61,9 @@ def merge_block(original: bytes, block: str) -> bytes:
     return prefix + text.encode('utf-8')
 
 
-def configure(codex_home: Path, apply: bool = False) -> dict:
+def configure(codex_home: Path, apply: bool = False, *, skill_dir: Path | None = None) -> dict:
     codex_home = codex_home.expanduser().resolve()
-    skill_dir = codex_home / 'skills/codex-native-orchestrator'
+    skill_dir = (skill_dir or codex_home / 'skills/codex-native-orchestrator').expanduser().resolve()
     block = render_block(skill_dir)
     target = codex_home / 'AGENTS.md'
     if target.is_symlink():
@@ -83,12 +71,10 @@ def configure(codex_home: Path, apply: bool = False) -> dict:
     original = target.read_bytes() if target.exists() else b''
     desired = merge_block(original, block)
     changed = original != desired
-    studio_entry = skill_dir.parent / 'ue-blender-studio/SKILL.md'
-    studio_installed = studio_entry.is_file()
+    skill_path = str(skill_dir / 'SKILL.md')
     result = {'ok': not changed, 'ultra_ready': not changed, 'changed': changed,
-              'path': str(target), 'skill_path': str(skill_dir / 'SKILL.md'),
-              'astra_ultra_ready': not changed and studio_installed,
-              'astra_ultra_skill_path': str(studio_entry)}
+              'path': str(target), 'skill_path': skill_path,
+              'astra_ultra_ready': not changed, 'astra_ultra_skill_path': skill_path}
     if apply and changed:
         fd, temporary = tempfile.mkstemp(prefix='.AGENTS.', dir=codex_home)
         try:
@@ -102,13 +88,14 @@ def configure(codex_home: Path, apply: bool = False) -> dict:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
-        result.update(ok=True, ultra_ready=True, astra_ultra_ready=studio_installed)
+        result.update(ok=True, ultra_ready=True, astra_ultra_ready=True)
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--codex-home', type=Path, default=Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')))
+    parser.add_argument('--skill-dir', type=Path, help='Path to the installed Native skill when outside CODEX_HOME/skills')
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--apply', action='store_true', help='Merge only the marked activation block; default checks without writing')
     action.add_argument('--current-route', action='store_true', help='Print the route for CODEX_THREAD_ID without changing any settings')
@@ -117,7 +104,7 @@ def main(argv=None):
         print(current_route(args.codex_home, os.environ.get('CODEX_THREAD_ID')))
         return 0
     try:
-        result = configure(args.codex_home, apply=args.apply)
+        result = configure(args.codex_home, apply=args.apply, skill_dir=args.skill_dir)
     except (OSError, ValueError, UnicodeError) as exc:
         print(json.dumps({'ok': False, 'error': str(exc)}))
         return 1

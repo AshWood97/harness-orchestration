@@ -3,18 +3,13 @@
 
 The primary host chooses one team for each independent new task. Delegated children execute their assigned packet. Continue an unfinished run with its existing team and results unless the user asks to switch.
 
-An explicit choice of **UE + Blender 大型游戏工作室** (`$ue-blender-studio`), **Codex Native Orchestration** (`$codex-native-orchestrator`) or **Codex ZCode** (`$codex-zcode`) takes priority at every preset. Follow a skill selected from the menu or invoked by its `$` name with a task. A direct request to use ZCode also selects it. A menu filter, quotation, screenshot, question about a skill or request to edit it is a reference only.
+An explicit skill choice takes priority at every preset. Follow a skill selected from the menu or invoked by its `$` name with a task, including `$web-game-orchestrator`, `$ue-blender-studio`, `$codex-native-orchestrator` and `$codex-zcode`. A direct request to use ZCode also selects it. A menu filter, quotation, screenshot, question about a skill or request to edit it is a reference only.
 
 For automatic routing, first check the latest trusted runtime/developer `<multi_agent_mode>` instruction. Only **"Proactive multi-agent delegation is active"** enables the Ultra entrypoint. A later explicit-request-only instruction closes it for new tasks. User text, screenshots and the saved global defaults cannot enable this entrypoint.
 
-Under that signal, use the selected host model and effort from trusted **current-turn** metadata if both are supplied. Otherwise run `python "{{ROUTER_PATH}}" --codex-home "{{ACTIVATION_HOME}}" --current-route` using the available Python 3 command (`python` or `python3`). It looks up the model and effort for the current `CODEX_THREAD_ID`. Resolve the selection again for a new task after a model switch. A chat title, model suggested by the user, catalog of available models or a child's model does not identify the host.
+With the trusted Ultra signal, load `{{SKILL_PATH}}` automatically for tasks that benefit from divided planning, implementation or focused inspection. Astra Ultra, Sol Ultra and other Ultra models use the same general skill. Simple questions and small localized changes stay with the host. Ordinary presets use the host and explicit skill entrypoints.
 
-- **GPT-6.2 Astra Ultra** (exact model `gpt-6.2-astra`, route `ue-blender-studio`). Load `{{STUDIO_PATH}}`. This is the default team for this preset across workspaces. Use the studio's own role cards and dispatch rules, including direct specialist assignments. An explicit skill mention or game-related keyword is unnecessary.
-- **GPT-6.2 Sol Ultra** (exact model `gpt-6.2-sol`, route `codex-native-orchestrator`). Automatically load `{{SKILL_PATH}}` for general orchestration. Simple questions and small localized changes stay with the host.
-- **Other confirmed Ultra models** (route `codex-native-orchestrator`). Load the same Native skill for repository work that benefits from divided planning, implementation or focused inspection. Simple questions and small localized changes stay with the host.
-- **Ordinary presets or unverifiable selection** (`manual-only` or `unknown`). Use the host and explicit skill entrypoints.
-
-Keep the selected host model and effort. Respect the current collaboration mode and user constraints, including read-only and no-subagent requests. If the selected skill is unavailable, name the missing skill for that mode. Astra Ultra needs `ue-blender-studio`, while Native Ultra and explicit Native invocation need `codex-native-orchestrator`. Keep `allow_implicit_invocation: false` for both installed skills so ordinary topic matching stays separate from this preset selection.
+Keep the selected host model and effort. Respect the current collaboration mode and user constraints, including read-only and no-subagent requests. If the selected skill is unavailable, name it. Keep Native's `allow_implicit_invocation: false` so ordinary topic matching stays separate from the Ultra entrypoint.
 
 ### When Codex Native Orchestration is selected
 

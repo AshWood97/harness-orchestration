@@ -18,6 +18,7 @@ Plan dependencies, delegate independent work, and inspect concrete results—wit
 | Integration | Start here | Execution model |
 | --- | --- | --- |
 | Codex Native | [Install and invoke the skill](#安装) | 14 named roles; fixed role models; up to nine concurrent subagents plus the host |
+| Web Game Orchestrator | [Select the skill](.agents/skills/web-game-orchestrator/SKILL.md) | 26 roles for browser-game development, review, and playtesting |
 | UE + Blender Studio | [Install and run](#ue--blender-studio) | 28 specialist roles with direct dispatch or production planning |
 | Qoder / Qoder CN | [Plugin host setup](qoder/README.md) | 14 independent roles; session model inheritance; optional five-person core team |
 | ZCode | [Role package and installer](zcode/README.md) | One proactive orchestration configuration, with ten custom and two built-in roles |
@@ -39,11 +40,12 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 
 ## 中文
 
-这个仓库提供四个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
+这个仓库提供五个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
 
 | Skill | 用途 |
 | --- | --- |
 | [Codex Native Orchestration](.agents/skills/codex-native-orchestrator/SKILL.md) | 由规划者按需选择原生 Codex 角色，完成实现与检查。 |
+| [网页游戏多角色编排](.agents/skills/web-game-orchestrator/SKILL.md) | 用 26 个岗位开发、审核和试玩 HTML、Canvas、WebGL 或 WebGPU 游戏。 |
 | [UE + Blender 大型游戏工作室](.agents/skills/ue-blender-studio/SKILL.md) | 按制作阶段派发 UE、Blender、美术、玩法、测试与交付岗位。 |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | 通过 ZCode 桌面执行任务，并由 Codex 验收。 |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | 在 Qoder CN 桌面创建或续接可见任务，由 Codex 验收。 |
@@ -58,6 +60,7 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
       .agents/skills/codex-zcode
       .agents/skills/codex-qoder
       .agents/skills/ue-blender-studio
+      .agents/skills/web-game-orchestrator
 ```
 
 skill 安装到 `${CODEX_HOME:-~/.codex}/skills/`。已有同名安装时先检查个人改动。Codex ZCode 使用本机 ZCode 桌面应用和当前运行时的原生电脑控制工具；执行任务不需要安装或注册旧 bridge/MCP。旧 bridge 文件及配置不会由此技能自动卸载或更改。
@@ -90,13 +93,13 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 ### Codex Ultra 入口
 
-在当前运行时启用主动委派时，GPT-6.2 Sol Ultra 默认加载 Native，GPT-6.2 Astra Ultra 默认加载 UE + Blender 工作室。显式选中的技能优先。工作室可单独手动使用；需要两种 Ultra 自动入口时，安装两套技能并启用下列全局入口。
+当前运行时启用 Ultra 主动委派时，适合分工的任务会自动加载已安装的 14 岗 Native 技能。Astra Ultra 和 Sol Ultra 使用同一个入口。显式选中的网页游戏、UE + Blender 或其他技能优先。安装 Native 后启用下列全局入口。
 
 ```sh
 python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
 ```
 
-安装器更新个人 `AGENTS.md` 的标记区块。去掉 `--apply` 可预览状态。其他档位可从技能菜单或用 `$codex-native-orchestrator` 手动启用通用编排。[入口规则](.agents/skills/codex-native-orchestrator/references/activation.md)
+安装器更新个人 `AGENTS.md` 的标记区块。去掉 `--apply` 可预览状态。在其他目录安装时，用 `--skill-dir` 指定实际技能目录。普通档位可从技能菜单或用 `$codex-native-orchestrator` 手动启用通用编排。[入口规则](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode 角色编排
 
@@ -118,11 +121,12 @@ CI 覆盖 Native、Qoder、ZCode 与跨应用协调的相关变更，运行配�
 
 ## English
 
-This repository provides four Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
+This repository provides five Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
 
 | Skill | Purpose |
 | --- | --- |
 | [Codex Native Orchestration](.agents/skills/codex-native-orchestrator/SKILL.md) | Let the planner select native Codex roles for scoped implementation and inspection. |
+| [Web Game Orchestrator](.agents/skills/web-game-orchestrator/SKILL.md) | Dispatch 26 roles for development, review, and playtesting of HTML, Canvas, WebGL, and WebGPU games. |
 | [UE + Blender Studio](.agents/skills/ue-blender-studio/SKILL.md) | Dispatch Unreal, Blender, art, gameplay, QA, and release specialists. |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | Run visible tasks through the ZCode desktop and have Codex inspect results. |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | Create or continue visible Qoder CN desktop tasks and have Codex inspect results. |
@@ -137,6 +141,7 @@ Paths: .agents/skills/codex-native-orchestrator
        .agents/skills/codex-zcode
        .agents/skills/codex-qoder
        .agents/skills/ue-blender-studio
+       .agents/skills/web-game-orchestrator
 ```
 
 Skills install into `${CODEX_HOME:-~/.codex}/skills/`. Inspect an existing installation before replacing personal changes. Codex ZCode uses the local ZCode desktop app and the current runtime's native computer-control tools; executing tasks does not require installing or registering the old bridge/MCP. The skill does not automatically uninstall or change existing bridge files or configuration.
@@ -169,13 +174,13 @@ Select **UE + Blender 大型游戏工作室** in the skill menu or invoke `$ue-b
 
 ### Codex Ultra entrypoints
 
-When the current runtime enables proactive delegation, GPT-6.2 Sol Ultra defaults to Native and GPT-6.2 Astra Ultra defaults to UE + Blender Studio. An explicitly selected skill takes precedence. The Studio works as a standalone manual skill. For both automatic Ultra entrypoints, install both skills and apply the personal entrypoint.
+When the current runtime enables Ultra proactive delegation, tasks that benefit from delegation automatically use the installed 14-role Native skill. Astra Ultra and Sol Ultra share this entrypoint. Explicit skill choices, including Web Game Orchestrator and UE + Blender Studio, take precedence. Install Native and apply the personal entrypoint below.
 
 ```sh
 python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
 ```
 
-The installer updates the marked section in personal `AGENTS.md`. Omit `--apply` to check its status. Other presets can select Native from the skill menu or use `$codex-native-orchestrator`. [Entrypoint rules](.agents/skills/codex-native-orchestrator/references/activation.md)
+The installer updates the marked section in personal `AGENTS.md`. Omit `--apply` to check its status. Use `--skill-dir` if the skill is installed outside `CODEX_HOME/skills`. Other presets can select Native from the skill menu or use `$codex-native-orchestrator`. [Entrypoint rules](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode role orchestration
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "网页游戏多角色编排"
+  short_description: "26 个游戏制作岗位，一主最多九子并行，Astra 决策，Sol 开发与审核"
+  default_prompt: "用 $web-game-orchestrator 做当前网页游戏，让 Astra xhigh 定方向、Sol medium 做常规开发和试玩、Sol xhigh 处理复杂技术和独立审核，按依赖并行调度最多九个子代理。"

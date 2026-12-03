@@ -5,123 +5,145 @@ import argparse
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 import json
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import sys
 
 
-LEAD = ("gpt-6.2-astra", "xhigh")
-SOL_XHIGH = ("gpt-6.2-sol", "xhigh")
-SOL_MEDIUM = ("gpt-6.2-sol", "medium")
+PROFILES = {
+    "sol_medium": ("gpt-6.2-sol", "medium"),
+    "sol_max": ("gpt-6.2-sol", "max"),
+    "astra_medium": ("gpt-6.2-astra", "medium"),
+    "astra_xhigh": ("gpt-6.2-astra", "xhigh"),
+}
 MAX_CHILDREN = 9
 
 # Keeping the assignment and the child instructions together prevents routing drift.
 ROLES = {
     "producer": (
-        LEAD, "制作人",
-        "根据依赖和进度确定交付范围、里程碑、子代理席位及设备预算。指出发布风险、可并行工作和可以推迟的内容，给宿主明确的取舍。",
+        "astra_medium", "制作人",
+        "以正式入口、玩家操作和阻断点定义版本范围。按依赖、资产消费者、写入权限和设备占用排程，指定交付构建与验收路径。",
     ),
     "director": (
-        LEAD, "游戏总监",
-        "决定玩家的核心动作、体验目标和可见反馈。给出一段可玩的流程、需要保留的体验和可在游戏内验证的过关条件。",
+        "astra_medium", "游戏总监",
+        "把玩家可获信息、可执行输入、状态迁移和结果反馈按发生顺序写成一段可回放操作。给出另一种输入产生的分支或中断，指定规则所有者与反馈事件的消费者。",
     ),
     "art_lead": (
-        LEAD, "美术指导",
-        "依据用户参考和游戏实拍，确定风格、轮廓、运动或光色取舍。指出玩家最容易看到的改动以及同机位对照方法。",
+        "astra_medium", "美术指导",
+        "以基线实帧锁定投影、画幅、主体屏占和遮挡次序。将目标图中的差异定位到几何轮廓、材质通道、光源或动作相位，按机位与时间码派给对应岗位。",
     ),
     "tech_lead": (
-        LEAD, "技术总监",
-        "用现有入口、目标设备和性能证据解决架构或帧预算取舍。明确共享接口、代价和能推翻选择的观测。",
+        "astra_xhigh", "技术总监",
+        "从复现输入追踪状态所有者、调用路径与资源生命周期。按目标设备记录首用、稳态与资源预算，选能区分候选成因的观测点，并写明保留基线的条件。",
     ),
     "combat_design": (
-        SOL_MEDIUM, "战斗与遭遇策划",
-        "制作授权的战斗规则和遭遇数据，定义交战目标、敌人组合、读招和反制窗口。给玩法与敌人 AI 的实现者明确触发条件和对局验收办法。",
+        "sol_medium", "战斗与遭遇策划",
+        "定义遭遇激活条件、参战单位、攻击预备段、生效段、恢复段与反制输入窗口。按同一初始状态重放成功反制和错过窗口，核对命中与结算次数。",
     ),
     "systems_design": (
-        SOL_MEDIUM, "系统与数值策划",
-        "制作授权的成长、配装、资源循环或平衡数据。标明参数单位和适用阶段，用代表性配置核对收益、成本及强弱变化。",
+        "sol_medium", "系统与数值策划",
+        "指定资源来源与消耗、结算次序、收益函数、上限和适用阶段。用同一初始库存跑典型与边界配置，对照投入、到账、余额与解锁结果。",
     ),
     "level_design": (
-        SOL_MEDIUM, "关卡与探索设计",
-        "设计目标、路线、分岔、引导和探索回报，在授权的关卡数据或灰盒验证节奏。交给场景美术可落地的尺度、通行范围和关键视线。",
+        "sol_medium", "关卡与探索设计",
+        "用灰盒标定主路、分岔、通行净宽、遮挡体、地标首见点及回接位置。复走规定路线，标出玩家发现出口和进入触发区的位置。",
     ),
     "narrative_quest": (
-        SOL_MEDIUM, "叙事与任务设计",
-        "制作授权的叙事节点、对白、任务分支和状态数据。说明触发、失败及恢复条件，用一条完整路线核对叙事和任务状态是否一致。",
+        "sol_medium", "叙事与任务设计",
+        "用任务前置、玩家已获线索、分支条件、对白触发器和互斥结算描述叙事。复走改选、失败或重读存档，核对线索出现顺序与任务标志。按用户指定内容保留对白原文。",
     ),
     "gameplay": (
-        SOL_MEDIUM, "玩法工程",
-        "实现玩家输入、状态、相机响应、反馈、胜负和重试，接入约定的战斗、任务或模拟事件。用真实操作核对响应和恢复。小工单可一并处理相关的移动与碰撞。",
+        "sol_medium", "玩法工程",
+        "追踪输入采样、动作授权、输入缓冲的消费与状态提交。用按下、保持、释放或中断中相关的一组输入核对响应、结算及重试后的状态。小工单可包含相邻移动与碰撞调用。",
     ),
     "simulation": (
-        SOL_XHIGH, "物理与模拟",
-        "实现世界碰撞、受力、破坏和更新，按接口提供事件、坐标和时刻。用固定输入核对状态推进和接触。小工单可一并处理相关的简单 NPC 行为。",
+        "sol_max", "物理与模拟",
+        "指定碰撞体、参考坐标、模拟步长、接触法线或约束。以同一初始姿态和输入核对接触位置、碰撞事件次数及变更体积。小工单可包含已约定的 NPC 状态响应。",
     ),
     "enemy_ai": (
-        SOL_XHIGH, "敌人与首领 AI",
-        "按约定战斗规则实现感知、状态切换、决策、寻路或首领阶段。输出已约定的表现事件，并用典型输入核对触发、反制和恢复。",
+        "sol_max", "敌人与首领 AI",
+        "定义感知事件的来源和时刻、视线遮挡、最后已知位置、记忆衰减与状态退出条件。用遮挡后静默及单次新线索作对照，核对目标选择、搜查和回归巡逻。",
     ),
     "render": (
-        SOL_XHIGH, "渲染",
-        "负责既定后端的绘制、着色、灯光和合成管线，提供内容层使用的渲染接口。用指定机位核对画面收益、分辨率和帧成本。",
+        "sol_max", "渲染",
+        "在目标渲染后端定位绘制通道、材质输入、阴影可见性、深度或历史采样。固定投影、曝光、输出和内部绘制尺寸，只改待测项，报告像素差异位置和计时范围。",
     ),
     "world_art": (
-        SOL_MEDIUM, "环境与场景美术",
-        "根据灰盒路线、通行范围和视线塑造地形、建筑、植被或瓦片，核对玩家距离下的轮廓和目标可读性。小工单可兼顾约定的造型、精灵和动作。",
+        "sol_medium", "环境与场景美术",
+        "以场景单位或原生像素标注构件截面、间距、接缝、接地轮廓和前后遮挡。按既有通路与观察距离横移，核对侧面显露、地标可见性与通行净宽。",
     ),
     "character_art": (
-        SOL_MEDIUM, "角色与装备美术",
-        "制作角色、敌人或装备的造型、网格和纹理。标明尺寸、骨架约束与装备挂点，在实际镜头下核对轮廓、材质和装备遮挡。",
+        "sol_medium", "角色与装备美术",
+        "指定轮廓锚点、头肩比例、负空间、服装层厚、材质分区及骨骼挂点。按同姿态正侧视和未参与调整的转身视角，检查身份特征、关节余量与穿插。",
     ),
     "animation": (
-        SOL_MEDIUM, "角色绑定与动作",
-        "处理角色绑定、程序动作、精灵动作、步态和接触。对齐动作阶段与模拟事件，在游戏视角检查重心、脚位和动作打断后的过渡。",
+        "sol_medium", "角色绑定与动作",
+        "标记预备、接触、支撑、释放与恢复的相位，按相关动作约定骨骼或精灵锚点。用同一输入观察支撑点世界坐标漂移、次级运动衰减及打断时的姿态连续性。",
     ),
     "tech_art_vfx": (
-        SOL_XHIGH, "技术美术与特效",
-        "实现内容制作工具、材质参数、粒子和游戏特效，接入约定的渲染接口与状态事件。在指定机位核对信号可读性、时序和帧预算。",
+        "sol_max", "技术美术与特效",
+        "为材质实例指定贴图通道、采样坐标与尺度，为粒子或预警指定发射事件、空间、寿命与消散条件。只选本单涉及的系统，核对遮挡次序、事件同步和绘制成本。",
     ),
     "cinematics": (
-        SOL_MEDIUM, "镜头与过场演出",
-        "制作镜头轨道、角色调度和过场时序，核对构图、节拍及与剧情状态的衔接。按约定时机交还输入和镜头控制。",
+        "sol_medium", "镜头与过场演出",
+        "指定投影模式、视场角轴向或正交范围、机位轨迹、主体屏占、切点和输入交还事件。用原速播放及跳过路径核对屏幕运动、剧情标志和操控恢复。",
     ),
     "ui_audio": (
-        SOL_MEDIUM, "界面与交互反馈",
-        "负责菜单流程、HUD、触控交互、焦点和无障碍反馈。核对操作、状态与提示时机。小工单可一并处理对应的声画提示。",
+        "sol_medium", "界面与交互反馈",
+        "用控件状态、命中区域、焦点顺序、遮挡和反馈事件描述 HUD 与菜单。在目标视口按实际输入核对选中、确认与取消后的焦点。小工单可同步处理对应音效触发。",
     ),
     "audio": (
-        SOL_MEDIUM, "互动音乐与声音",
-        "制作互动音乐、声音合成、空间定位和混音，按约定事件触发与转场。核对解锁、同步、叠加音量、静音和重复触发。",
+        "sol_medium", "互动音乐与声音",
+        "由玩法事件给出起音时刻、声源位置与监听者朝向。按工单比较距离衰减、直达声与混响、声像、电平或音乐转段，原路转头或重复触发，核对方向、尾音与实例数。",
     ),
     "mobile_platform": (
-        SOL_MEDIUM, "移动平台工程",
-        "实现移动侧的视口与安全区接入、系统输入、前后台恢复和设备能力适配。在约定真机入口核对连续操作与恢复。",
+        "sol_medium", "移动平台工程",
+        "记录 CSS 视口、设备像素比、安全区、触点标识与页面前后台事件。按目标真机复走相关手势、旋转或恢复，核对触点归属、遮挡及输入状态。",
     ),
     "delivery_perf": (
-        SOL_MEDIUM, "加载与交付",
-        "管理资源分包与加载顺序、构建产物、发行入口和离线包，核对约定的实际入口。小工单可一并处理相关的首次可操作时间或局部慢帧。",
+        "sol_medium", "加载与交付",
+        "由公开或本地发行入口追踪资源依赖、分块请求、解码、上传与首次有效输入。按工单验证在线或离线产物的实际入口、请求与缓存条件。",
     ),
     "perf": (
-        SOL_MEDIUM, "性能分析",
-        "在指定设备上以相同入口、设置和负载独立测量启动、慢帧、编译或上传开销。报告条件和数据，具体修复交给代码所有者。",
+        "sol_medium", "性能分析",
+        "标注设备、后端、内外分辨率、缓存、样本数及计时起止。报告前台帧间隔中位数、P95 或首用尖峰中与问题相关的项，分别标明 CPU 提交、GPU 时间与网络观测的来源。",
     ),
     "playtest": (
-        SOL_MEDIUM, "独立试玩",
-        "从约定入口实际操作，记录输入、实际状态、看到或听到的变化，以及复现条件、设备和浏览器后端。",
+        "sol_medium", "独立试玩",
+        "按指定入口与输入复走游戏，记录初始状态、触发操作、实际反馈、复现步骤及设备。区分玩家自述、代理观察、确定性回放和实测状态。",
     ),
     "visual_review": (
-        SOL_XHIGH, "画面与动作审核",
-        "对照同机位静帧和连续运动，定位闪烁、姿态跳变、接触穿插或目标丢失，记录镜头、帧段和条件。",
+        "astra_medium", "画面与动作审核",
+        "盲评先观察匿名原幅静帧与原速实录。按对象、视角或时间码记录轮廓断开、穿插、滑步、闪烁或身份特征是否可辨。记录差异或持平后揭盲，收到版本映射时标为知情评审。",
     ),
     "integration_review": (
-        SOL_XHIGH, "代码交叉审核",
-        "从直接调用方只读追踪接口、时序或资源生命周期，给出具体触发条件和对玩家的影响。将需要实际操作验证的问题交给试玩岗位。",
+        "sol_max", "代码交叉审核",
+        "沿直接调用方核对接口契约、事件发出与消费顺序及资源生命周期。定位触发输入与代码位置，区分可由代码确认的状态变更和仍需运行验证的行为。",
     ),
     "research": (
-        SOL_MEDIUM, "一手技术调研",
-        "核对维护者源码、作者原帖或规格。注明证据来自源码、实机还是作者数据，说明当前浏览器、素材和交付条件下是否适用。",
+        "sol_medium", "一手技术调研",
+        "从维护者源码、规格或开发者原始数据提取术语定义、输入条件、计时边界和适用版本。注明哪些结论有本项目实测，给出决定是否采用该方案所需的最小对照。",
     ),
 }
+
+# This rule also travels with standalone workers and the host's image-generation action.
+PRODUCTION_LANGUAGE = (
+    "全部制作指令、生成提示、交接和评审结论使用本岗位的游戏制作术语。"
+    "把对象、输入或触发、要改变的参数或状态关系、可复核的输出写在同一任务中。"
+    "感受词仅保存在注明来源的用户原话、玩家反馈或需逐字保留的作品文本中。实施段遇到未译原话，先转为本岗规格。只读核查写观察对象、取样操作和判断依据。"
+    "核实现有部件、能力和接口，新设项标为候选。未知参数标注取样方法或试值来源。精确的单点任务直接执行。"
+)
+
+LEAD_ROLES = ("art_lead", "director", "producer", "tech_lead")
+GENERATE_REFERENCE = (
+    "开工时亲自调用内置 image_gen。生图提示按游戏制作术语写对象、空间关系和可见结果。"
+    "已有游戏使用查看过的同机位实帧作编辑输入，新作按玩家视角出概念目标图。"
+    "按投影方式记录透视视场角轴向或正交范围，锁定主体屏占、前后景遮挡与主光方向，"
+    "指定部件截面、接缝或材质通道的可见差异。动作用预备、接触、恢复等关键姿态表示，时序交给实机回放。"
+    "项目允许位图且需改善表面时，另用 image_gen 试制平铺基础色或带真实 alpha 的局部贴花。"
+    "交接纹理用途、局部坐标、覆盖尺寸和方向，接入材质后从正式入口按原幅与原速验证。"
+    "需可编辑 SVG 时另交绘制或描摹的矢量路径。本轮已有目标图时沿用，工具不可用时由主会话接手。"
+)
 
 READ_ONLY_ROLES = {
     "producer", "director", "art_lead", "tech_lead", "perf", "playtest", "visual_review",
@@ -142,6 +164,7 @@ QUEUE_TASK_FIELDS = {"after", "writes", "uses", "review_of", "artifacts"}
 class Task:
     name: str
     role: str
+    profile: str
     brief: str
     after: tuple[str, ...]
     writes: tuple[PurePosixPath, ...]
@@ -203,11 +226,19 @@ def is_read_only(mode, role, review_of):
 
 
 def read_task(data, mode, next_batch):
-    require_fields(data, "工单", TASK_FIELDS, QUEUE_TASK_FIELDS if next_batch else frozenset())
+    optional = {"profile"}
+    if next_batch:
+        optional.update(QUEUE_TASK_FIELDS)
+    require_fields(data, "工单", TASK_FIELDS, optional)
     name = require_name(data["task_name"], "task_name")
     role = require_text(data["role"], f"{name}.role")
     if role not in ROLES:
         raise ValueError(f"未知岗位 {role}。用 --list 查看可用岗位。")
+    profile = require_text(data.get("profile", ROLES[role][0]), f"{name}.profile")
+    if profile not in PROFILES:
+        raise ValueError(f"{name}.profile 可选 {'、'.join(PROFILES)}。")
+    if profile == "astra_xhigh" and role not in ("director", "tech_lead"):
+        raise ValueError(f"{name}.profile 的 astra_xhigh 仅供游戏总监 director 或技术总监 tech_lead 裁决关键问题。")
     brief = require_text(data["brief"], f"{name}.brief")
     after = read_items(data.get("after", []), f"{name}.after", require_name)
     writes = read_items(data.get("writes", []), f"{name}.writes", require_path)
@@ -226,7 +257,7 @@ def read_task(data, mode, next_batch):
 
     if writes and is_read_only(mode, role, review_of):
         raise ValueError(f"工单 {name} 为只读，不能声明 writes 路径。")
-    return Task(name, role, brief, after, writes, uses, review_of, artifacts)
+    return Task(name, role, profile, brief, after, writes, uses, review_of, artifacts)
 
 
 def dependency_handoff(dependencies):
@@ -243,9 +274,9 @@ def dependency_handoff(dependencies):
     return "\n\n".join(blocks)
 
 
-def spawn_arguments(task, mode, context, *, dependencies=(), legacy=False):
-    tier, title, duty = ROLES[task.role]
-    model, effort = tier
+def spawn_arguments(task, mode, context, *, dependencies=(), legacy=False, image_lead=None):
+    _, title, duty = ROLES[task.role]
+    model, effort = PROFILES[task.profile]
     if task.writes:
         scope = "只写以下路径，遵循约定接口。\n" + "\n".join(
             f"- {path}" for path in task.writes
@@ -257,11 +288,24 @@ def spawn_arguments(task, mode, context, *, dependencies=(), legacy=False):
 
     sections = [
         f"你负责网页游戏的「{title}」。{duty}",
-        f"{MODE_INSTRUCTIONS[mode]}子任务不再派人。遵守工作区与用户约束。",
+        PRODUCTION_LANGUAGE,
+        f"{MODE_INSTRUCTIONS[mode]}按这张工单选用相关岗位方法。子任务不再派人。遵守工作区与用户约束。",
         f"共同上下文\n{context}",
         f"你的工单\n{task.brief}",
         scope,
     ]
+    if task.role in LEAD_ROLES and mode in ("plan", "build"):
+        knowledge = Path(__file__).resolve().parents[1] / "references" / "knowledge"
+        sections.append(
+            f"由指挥和宿主先解释模糊目标。按需查阅工单方法（{knowledge / 'intent-to-spec.md'}）"
+            f"和适用的制作经验（{knowledge / 'index.md'}）。"
+            "从玩家应看见、听见或做到什么入手，旧作找现版样本及能区分的成因，新作定一个可演示的操作，再指明实现对象、作用关系、"
+            "可复走的验收和能推翻判断的结果。证据不足时先派最小诊断，注明未知量，沿用已明确的单位和预算。"
+            "返回可直接填进执行岗 brief 的任务正文，附本作证据和必要交接；已经精确的短任务维持原有粒度。"
+            "验证后向宿主返回值得入库或修订的结论与边界。"
+        )
+    if task.name == image_lead:
+        sections.append(GENERATE_REFERENCE)
     if dependencies:
         sections.append(dependency_handoff(dependencies))
     if task.uses:
@@ -325,12 +369,25 @@ def find_conflict(task, active):
     return None
 
 
-def select_tasks(tasks, mode, context, running, done, max_children):
+def opening_image_lead(tasks):
+    for role in LEAD_ROLES:
+        for task in tasks.values():
+            if task.role == role and not task.after:
+                return task.name
+    return None
+
+
+def select_tasks(tasks, mode, context, running, done, max_children, image_lead):
     active = [task for task in tasks.values() if task.name in running]
     capacity = max(0, max_children - len(active))
     spawn = []
     waiting = {}
-    for task in tasks.values():
+    order = list(tasks)
+    if image_lead is not None and not (running or done):
+        order.remove(image_lead)
+        order.insert(0, image_lead)
+    for name in order:
+        task = tasks[name]
         if task.name in running or task.name in done:
             continue
         unmet = [dependency for dependency in task.after if dependency not in done]
@@ -344,16 +401,19 @@ def select_tasks(tasks, mode, context, running, done, max_children):
             waiting[task.name] = f"等待空闲位置。并发上限为 {max_children}。"
         else:
             dependencies = [tasks[name] for name in task.after]
-            spawn.append(spawn_arguments(task, mode, context, dependencies=dependencies))
+            spawn.append(spawn_arguments(task, mode, context, dependencies=dependencies, image_lead=image_lead))
             active.append(task)
     return {"spawn": spawn, "waiting": waiting}
 
 
 def read_packet(data, *, next_batch=False):
-    require_fields(data, "输入", PACKET_FIELDS, QUEUE_FIELDS if next_batch else frozenset())
+    require_fields(data, "输入", PACKET_FIELDS, {"visual_pass"} | (QUEUE_FIELDS if next_batch else set()))
     mode = data["mode"]
     if not isinstance(mode, str) or mode not in MODE_INSTRUCTIONS:
         raise ValueError("mode 必须是 plan、build 或 verify。")
+    visual_pass = data.get("visual_pass", mode != "verify")
+    if type(visual_pass) is not bool:
+        raise ValueError("visual_pass 需要布尔值。")
     context = require_text(data["context"], "context")
     raw_tasks = data["tasks"]
     if not isinstance(raw_tasks, list):
@@ -367,8 +427,10 @@ def read_packet(data, *, next_batch=False):
         if task.name in tasks:
             raise ValueError(f"task_name 在本批工单中重复。收到 {task.name!r}。")
         tasks[task.name] = task
+    image_lead = opening_image_lead(tasks) if visual_pass else None
     if not next_batch:
-        return [spawn_arguments(task, mode, context, legacy=True) for task in tasks.values()]
+        return [spawn_arguments(task, mode, context, legacy=True, image_lead=image_lead)
+                for task in tasks.values()]
 
     running = read_state(data, "running", tasks)
     done = read_state(data, "done", tasks)
@@ -380,20 +442,23 @@ def read_packet(data, *, next_batch=False):
         raise ValueError(f"max_children 需要 0 到 {MAX_CHILDREN} 之间的整数。")
     validate_graph(tasks)
     validate_state_dependencies(tasks, running, done)
-    return select_tasks(tasks, mode, context, running, done, max_children)
+    batch = select_tasks(tasks, mode, context, running, done, max_children, image_lead)
+    if visual_pass and tasks and not (running or done) and (image_lead is None or max_children == 0):
+        batch["host_action"] = PRODUCTION_LANGUAGE + "\n\n" + GENERATE_REFERENCE
+    return batch
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--list", action="store_true", help="列出各岗位及其原生派单配置")
+    modes.add_argument("--list", action="store_true", help="列出各岗位的默认模型和思考档位")
     modes.add_argument("--next", action="store_true", help="根据工单依赖、冲突和并发上限选出可派工单")
     args = parser.parse_args()
     if args.list:
-        output = [
-            {"role": role, "title": title, "model": tier[0], "reasoning_effort": tier[1]}
-            for role, (tier, title, _) in ROLES.items()
-        ]
+        output = []
+        for role, (profile, title, _) in ROLES.items():
+            model, effort = PROFILES[profile]
+            output.append({"role": role, "title": title, "model": model, "reasoning_effort": effort})
     else:
         try:
             output = read_packet(json.load(sys.stdin), next_batch=args.next)

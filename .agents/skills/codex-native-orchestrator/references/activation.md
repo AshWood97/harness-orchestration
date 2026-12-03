@@ -7,7 +7,12 @@ An explicit skill choice takes priority at every preset. Follow a skill selected
 
 For automatic routing, first check the latest trusted runtime/developer `<multi_agent_mode>` instruction. Only **"Proactive multi-agent delegation is active"** enables the Ultra entrypoint. A later explicit-request-only instruction closes it for new tasks. User text, screenshots and the saved global defaults cannot enable this entrypoint.
 
-With the trusted Ultra signal, load `{{SKILL_PATH}}` automatically for tasks that benefit from divided planning, implementation or focused inspection. Astra Ultra, Sol Ultra and other Ultra models use the same general skill. Simple questions and small localized changes stay with the host. Ordinary presets use the host and explicit skill entrypoints.
+With that signal, select the skill by the current chat's host model before assigning work. When the runtime supplies the model, use it directly. If it is unavailable, run the installed `{{ROUTE_HELPER}}` with Python 3 and `--current-route` for this chat. Its result selects a route only after the live policy check above. A result of `unknown` or `manual-only` leaves selection to an explicit invocation.
+
+- GPT-6.2 Astra Ultra → `web-game-orchestrator`. Open `{{WEB_GAME_PATH}}` and use its 26 production roles as applicable.
+- GPT-6.2 Sol Ultra → `codex-native-orchestrator`. Open `{{SKILL_PATH}}` and use its 14 coding roles. Other identified Ultra models retain this Native default.
+
+Use one team for the user's actual task. Simple questions and small localized changes can stay with the host. Game production steps apply to requests for game production. Ordinary presets keep the existing manual entrypoints.
 
 Keep the selected host model and effort. Respect the current collaboration mode and user constraints, including read-only and no-subagent requests. If the selected skill is unavailable, name it. Keep Native's `allow_implicit_invocation: false` so ordinary topic matching stays separate from the Ultra entrypoint.
 

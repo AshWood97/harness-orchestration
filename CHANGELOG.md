@@ -3,10 +3,10 @@
 ## Unreleased — Codex orchestration
 
 - Update Native's 14 role prompts for dependency-aware dispatch, owner-to-consumer handoffs, focused review and tracking long-running jobs to an observed outcome.
-- Set the Native roster to four GPT-6.2 Astra / xhigh roles, three GPT-6.2 Sol / xhigh roles and seven GPT-6.2 Sol / medium roles. Run up to nine children within runtime capacity.
+- Set the Native roster to two Astra / xhigh, two Astra / medium, three Sol / max and seven Sol / medium roles. Run up to nine children within runtime capacity.
 - Add the 28-role UE + Blender Studio skill with production recipes, lightweight tools and links to engine documentation.
-- Use the general 14-role Native skill for delegation in Ultra across host models. Explicit skill selection still takes priority.
-- Add the 26-role Web Game Orchestrator with Astra / xhigh direction and Sol / medium or xhigh specialists.
+- Route GPT-6.2 Astra Ultra to Web Game Orchestrator and GPT-6.2 Sol Ultra to Native coding. Explicit skill selection takes priority.
+- Add the 26-role Web Game Orchestrator with Astra / xhigh or medium and Sol / max or medium, selected per assignment.
 
 ## ZCode Turbo 2.0 — 2026-10-31
 

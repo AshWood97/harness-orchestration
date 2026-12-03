@@ -12,10 +12,10 @@ The host turns a user request into scoped work, dispatches ready assignments and
 Only the primary host starts orchestration. A delegated child executes its packet and returns useful subdivisions to the host. For each independent new task, use the personal [entrypoint](references/activation.md).
 
 - A menu selection or `$codex-native-orchestrator` with a task explicitly selects Native. A menu filter, mention, screenshot or request to edit the skill is a reference only.
-- With the trusted current-turn Ultra delegation signal, all Ultra models automatically load the installed Native skill for work that benefits from delegation. An explicit skill choice takes priority, including a direct request to use ZCode.
+- With the trusted current-turn Ultra delegation signal, GPT-6.2 Sol automatically loads Native and GPT-6.2 Astra loads Web Game Orchestrator. Other identified Ultra models keep the Native default. An explicit skill choice takes priority, including a direct request to use ZCode.
 - With an ordinary preset or the latest explicit-request-only runtime policy, use explicit entrypoints. Keep `allow_implicit_invocation: false`. Continue an already authorized unfinished run with its existing team and results unless the user changes direction.
 
-Native can be installed independently. Its activation installer reports `ultra_ready` for the installed entrypoint. Automatic routing requires the trusted current-turn delegation signal.
+Native can be installed independently. Its activation installer reports `sol_ultra_ready` for Native, `astra_ultra_ready` for Web Game Orchestrator and `ultra_ready` when both are installed. Automatic routing requires the trusted current-turn delegation signal.
 
 ## Plan and dispatch
 

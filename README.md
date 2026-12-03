@@ -69,7 +69,7 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 ### Codex ZCode 使用
 
-从技能菜单选择 **Codex ZCode**、用 `$codex-zcode` 加任务，或直接要求 Codex 使用 ZCode。讨论 ZCode、引用内容或普通任务复杂度不会启用它。实际的 ZCode 调用优先于 Ultra 自动 Native 路由。
+从技能菜单选择 **Codex ZCode**、用 `$codex-zcode` 加任务，或直接要求 Codex 使用 ZCode。讨论 ZCode、引用内容或普通任务复杂度不会启用它。实际的 ZCode 调用优先于 Ultra 自动路由。
 
 完整的既有任务书可直接执行；需要规划时由规划代理制定任务与依赖。主 Codex 核对授权、协调和验收；Luna `max` 可代发已定任务、跟踪会话并汇报。按交付风险选择必要的实际验证；确定性小改动可由主控直接检查差异。互不冲突的已就绪任务尽可能在同一项目的多个 ZCode 会话中并行执行，依赖满足后及时补位；实际并发能力以桌面界面和运行环境为准。
 
@@ -94,13 +94,13 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 ### Codex Ultra 入口
 
-当前运行时启用 Ultra 主动委派时，适合分工的任务会自动加载已安装的 14 岗 Native 技能。Astra Ultra 和 Sol Ultra 使用同一个入口。显式选中的网页游戏、UE + Blender 或其他技能优先。安装 Native 后启用下列全局入口。
+当前运行时启用 Ultra 主动委派时，GPT-6.2 Astra Ultra 自动加载 26 岗网页游戏编排，GPT-6.2 Sol Ultra 自动加载 14 岗通用 Coding 编排。其他已识别的 Ultra 模型沿用通用编排。显式选择的技能优先。安装上述两个技能后，用 Native 随附的安装器启用入口。
 
 ```sh
 python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
 ```
 
-安装器更新个人 `AGENTS.md` 的标记区块。去掉 `--apply` 可预览状态。在其他目录安装时，用 `--skill-dir` 指定实际技能目录。普通档位可从技能菜单或用 `$codex-native-orchestrator` 手动启用通用编排。[入口规则](.agents/skills/codex-native-orchestrator/references/activation.md)
+安装器更新个人 `AGENTS.md` 的标记区块。去掉 `--apply` 可预览状态。自定义安装目录分别用 `--skill-dir`（通用）和 `--web-game-skill-dir`（网页游戏）指定。普通档位可从技能菜单或用 `$codex-native-orchestrator` 手动启用通用编排。[入口规则](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode 角色编排
 
@@ -151,7 +151,7 @@ Native skill installation and named-agent configuration are separate steps. Depl
 
 ### Use Codex ZCode
 
-Select **Codex ZCode** in the skill menu, invoke `$codex-zcode` with a task, or directly ask Codex to use ZCode. Discussion, quoted content and ordinary task complexity do not activate it. An actual ZCode invocation takes priority over automatic Native routing in Ultra.
+Select **Codex ZCode** in the skill menu, invoke `$codex-zcode` with a task, or directly ask Codex to use ZCode. Discussion, quoted content and ordinary task complexity do not activate it. An actual ZCode invocation takes priority over automatic routing in Ultra.
 
 A complete existing task brief may go directly to execution; use a planning agent when planning is needed. The host Codex checks authorization, coordinates and accepts results; Luna `max` can send approved tasks, monitor sessions and report back. Choose product validation according to the delivery; the host may inspect deterministic small changes directly. Ready, non-conflicting tasks run in parallel in separate ZCode sessions where possible, and newly unblocked work starts promptly. Actual concurrency depends on the desktop interface and runtime.
 
@@ -176,13 +176,13 @@ Select **UE + Blender 大型游戏工作室** in the skill menu or invoke `$ue-b
 
 ### Codex Ultra entrypoints
 
-When the current runtime enables Ultra proactive delegation, tasks that benefit from delegation automatically use the installed 14-role Native skill. Astra Ultra and Sol Ultra share this entrypoint. Explicit skill choices, including Web Game Orchestrator and UE + Blender Studio, take precedence. Install Native and apply the personal entrypoint below.
+When the current runtime enables Ultra proactive delegation, GPT-6.2 Astra Ultra automatically loads the 26-role Web Game Orchestrator and GPT-6.2 Sol Ultra loads the 14-role Native coding skill. Other identified Ultra models keep the Native default. Explicit skill choices take precedence. Install both skills, then apply the entrypoint with the Native installer.
 
 ```sh
 python /absolute/path/to/CODEX_HOME/skills/codex-native-orchestrator/scripts/install_activation.py --apply
 ```
 
-The installer updates the marked section in personal `AGENTS.md`. Omit `--apply` to check its status. Use `--skill-dir` if the skill is installed outside `CODEX_HOME/skills`. Other presets can select Native from the skill menu or use `$codex-native-orchestrator`. [Entrypoint rules](.agents/skills/codex-native-orchestrator/references/activation.md)
+The installer updates the marked section in personal `AGENTS.md`. Omit `--apply` to check its status. For custom install locations use `--skill-dir` for Native and `--web-game-skill-dir` for Web Game Orchestrator. Other presets can select Native from the skill menu or use `$codex-native-orchestrator`. [Entrypoint rules](.agents/skills/codex-native-orchestrator/references/activation.md)
 
 ### ZCode role orchestration
 

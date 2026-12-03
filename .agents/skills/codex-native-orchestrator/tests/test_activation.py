@@ -19,6 +19,9 @@ class ActivationTests(unittest.TestCase):
         (skill / 'references/activation.md').write_bytes((SKILL / 'references/activation.md').read_bytes())
         (skill / 'scripts').mkdir()
         (skill / 'scripts/install_activation.py').write_bytes((SKILL / 'scripts/install_activation.py').read_bytes())
+        game = home / 'skills/web-game-orchestrator'
+        game.mkdir()
+        (game / 'SKILL.md').write_text('Web Game fixture', encoding='utf-8')
         return home
 
     def test_check_does_not_write_and_apply_is_idempotent(self):
@@ -33,9 +36,12 @@ class ActivationTests(unittest.TestCase):
             self.assertTrue(report['ok'])
             self.assertTrue(report['ultra_ready'])
             self.assertTrue(report['astra_ultra_ready'])
-            self.assertEqual(report['astra_ultra_skill_path'], report['skill_path'])
+            self.assertTrue(report['sol_ultra_ready'])
+            self.assertEqual(report['sol_ultra_skill_path'], report['skill_path'])
+            self.assertEqual(report['astra_ultra_skill_path'], str((home / 'skills/web-game-orchestrator/SKILL.md').resolve()))
             installed = (home / 'AGENTS.md').read_bytes()
             self.assertIn(str((home / 'skills/codex-native-orchestrator/SKILL.md').resolve()).replace('\\', '/').encode(), installed)
+            self.assertIn((home / 'skills/web-game-orchestrator/SKILL.md').resolve().as_posix().encode(), installed)
             self.assertEqual(installed.count(activation.START.encode()), 1)
             self.assertFalse(activation.configure(home, apply=True)['changed'])
             self.assertEqual((home / 'AGENTS.md').read_bytes(), installed)
@@ -47,10 +53,23 @@ class ActivationTests(unittest.TestCase):
             skill_dir = root / 'personal skills' / 'codex-native-orchestrator'
             skill_dir.parent.mkdir()
             (home / 'skills/codex-native-orchestrator').rename(skill_dir)
-            report = activation.configure(home, apply=True, skill_dir=skill_dir)
+            web_game_dir = skill_dir.parent / 'web-game-orchestrator'
+            (home / 'skills/web-game-orchestrator').rename(web_game_dir)
+            report = activation.configure(home, apply=True, skill_dir=skill_dir, web_game_dir=web_game_dir)
             self.assertTrue(report['ultra_ready'])
             self.assertEqual(report['skill_path'], str((skill_dir / 'SKILL.md').resolve()))
             self.assertIn((skill_dir / 'SKILL.md').resolve().as_posix(), (home / 'AGENTS.md').read_text())
+            self.assertIn((web_game_dir / 'SKILL.md').resolve().as_posix(), (home / 'AGENTS.md').read_text())
+
+    def test_native_only_installation_keeps_sol_available(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = self.make_home(Path(temp))
+            (home / 'skills/web-game-orchestrator/SKILL.md').unlink()
+            report = activation.configure(home, apply=True)
+            self.assertTrue(report['ok'])
+            self.assertTrue(report['sol_ultra_ready'])
+            self.assertFalse(report['astra_ultra_ready'])
+            self.assertFalse(report['ultra_ready'])
 
     def test_marked_upgrade_preserves_unrelated_prefix_suffix_and_bom(self):
         prefix, suffix = b'\xef\xbb\xbfPersonal rule\r\n', b'\r\nKeep trailing guidance\r\n'
@@ -85,8 +104,9 @@ class ActivationTests(unittest.TestCase):
                 self.assertEqual(activation.current_route(home, 'active'), 'unknown')
                 for model, effort, expected in [
                     ('gpt-6.2-sol', 'ultra', 'codex-native-orchestrator'),
-                    ('gpt-6.2-astra', 'ultra', 'codex-native-orchestrator'),
+                    ('gpt-6.2-astra', 'ultra', 'web-game-orchestrator'),
                     ('gpt-6.2-astra', 'max', 'manual-only'),
+                    ('gpt-6.2-sol', 'medium', 'manual-only'),
                     ('gpt-6-astra', 'ultra', 'codex-native-orchestrator'),
                     (None, 'ultra', 'unknown'),
                 ]:

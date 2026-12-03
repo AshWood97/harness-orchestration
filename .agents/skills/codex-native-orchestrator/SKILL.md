@@ -20,7 +20,7 @@ Native can be installed independently. Its activation installer reports `ultra_r
 ## Plan and dispatch
 
 1. **Identify what completes this request.** For an implementation, locate the user or caller entry, the observable behavior that should change, and any contract existing callers rely on. For research or review, identify the decision the answer must support. Carry forward earlier findings and the user's limits on tools, writes, tests and agents.
-2. **Choose owners.** In Default mode keep simple work in the host. For multi-role work use one `conductor` to identify dependencies, ready assignments and ownership. In an activated Plan-mode run, `conductor` (GPT-6.2 Astra / `xhigh`) formulates the plan before the host presents it, including for small tasks. Reuse its existing plan for unfinished work. Plan mode stays read-only. If dispatch is unavailable or prohibited, say which planning step could not run.
+2. **Choose owners.** In Default mode keep simple work in the host. For multi-role work use one `conductor` to identify dependencies, ready assignments and ownership. In an activated Plan-mode run, `conductor` (GPT-6.2 Astra / `medium`) formulates the plan before the host presents it, including for small tasks. Reuse its existing plan for unfinished work. Plan mode stays read-only. If dispatch is unavailable or prohibited, say which planning step could not run.
 3. **Split where work can proceed independently.** Start all useful ready branches up to nine concurrent children. Distinct paths can still share a contract, build output or live process. If two writers would have to guess the same decision, give that decision to one owner. Meanwhile launch read-only or otherwise independent assignments that can already finish. Once the contract is settled, pass its actual shape to the waiting consumers. Multiple instances of one role are valid.
 4. **Give each child what changes its answer.** Send the purpose, relevant original requirement, settled decisions, source or failure location, owned scope and completion condition. For two plausible interpretations, include one representative input and expected outcome if already known. Keep routine packets in chat. See the [native handoff examples](references/delegation-contract.md) and [role selection guide](references/routing.md).
 5. **Integrate as results arrive.** Refill available slots immediately with ready work. If a child needs one fact, supply it from the original request or owning source and continue with the same child. Route corrections and changed contracts to affected consumers. When work from separate branches meets, the host owns the combined behavior at the calling boundary. An existing writer may make the repair within its scope.
@@ -43,8 +43,9 @@ A successful status query can describe a running or failed job. Keep ownership o
 
 | Roles | Model | Effort |
 | --- | --- | --- |
-| conductor, design_critic, debugger, guardian | `gpt-6.2-astra` | `xhigh` |
-| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `xhigh` |
+| debugger, guardian | `gpt-6.2-astra` | `xhigh` |
+| conductor, design_critic | `gpt-6.2-astra` | `medium` |
+| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `max` |
 | explorer, researcher, worker, tester, scout, mechanic, check_runner | `gpt-6.2-sol` | `medium` |
 
 Use the named native role and its manifest model, effort and prompt. A narrow assignment starts with `fork_turns="none"`. If named-role metadata is stale and the runtime supports it, dispatch a fresh `default` child with that exact model, effort and role instructions, honoring the role's write limits. If the required dispatch cannot be honored, report the limitation. The user-selected host model and effort stay in force. User limits such as `root-only` and actual runtime capacity take precedence over the nine-child maximum. Role sandbox metadata does not override the active session's permissions.

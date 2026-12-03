@@ -14,7 +14,7 @@
   "roles": {
     "conductor": {
       "model": "gpt-6.2-astra",
-      "reasoning_effort": "xhigh",
+      "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
       "automatic": true,
       "requires_explicit_request": false
@@ -42,14 +42,14 @@
     },
     "design_critic": {
       "model": "gpt-6.2-astra",
-      "reasoning_effort": "xhigh",
+      "reasoning_effort": "medium",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "test_author": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "xhigh",
+      "reasoning_effort": "max",
       "sandbox_mode": "workspace-write",
       "automatic": false,
       "requires_explicit_request": false
@@ -63,14 +63,14 @@
     },
     "reviewer": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "xhigh",
+      "reasoning_effort": "max",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false
     },
     "finding_validator": {
       "model": "gpt-6.2-sol",
-      "reasoning_effort": "xhigh",
+      "reasoning_effort": "max",
       "sandbox_mode": "read-only",
       "automatic": false,
       "requires_explicit_request": false

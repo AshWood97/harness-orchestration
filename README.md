@@ -79,8 +79,9 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 | 角色 | 模型 | 推理强度 |
 | --- | --- | --- |
-| conductor、design_critic、debugger、guardian | `gpt-6.2-astra` | `xhigh` |
-| reviewer、finding_validator、test_author | `gpt-6.2-sol` | `xhigh` |
+| debugger、guardian | `gpt-6.2-astra` | `xhigh` |
+| conductor、design_critic | `gpt-6.2-astra` | `medium` |
+| reviewer、finding_validator、test_author | `gpt-6.2-sol` | `max` |
 | explorer、researcher、worker、tester、scout、mechanic、check_runner | `gpt-6.2-sol` | `medium` |
 
 主会话派发能独立完成的任务，最多同时运行 9 个子代理。派单给出可观察的结果、所有权和接手者。各分支使用同一份已定接口。主会话核对从用户入口到实际结果的路径。部署跟踪区分查询结果与部署状态。[14 岗派单指南](.agents/skills/codex-native-orchestrator/references/routing.md)
@@ -89,7 +90,7 @@ Native 的 skill 安装和命名 agent 配置是两步；按下方 Native 部分
 
 ### UE + Blender 工作室
 
-从菜单选择 **UE + Blender 大型游戏工作室**，或使用 `$ue-blender-studio`。工作室有 28 个岗位，制作人和总监使用 Astra / `xhigh`。Sol 专业岗按任务使用 `xhigh` 或 `medium`。最多同时运行 9 个子代理。岗位提示词、制作配方和工具在技能目录；离线知识库由各自的本机安装维护。[岗位名册](.agents/skills/ue-blender-studio/references/roles.md) · [知识库设置](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
+从菜单选择 **UE + Blender 大型游戏工作室**，或使用 `$ue-blender-studio`。工作室有 28 个岗位，游戏设计、美术和技术总监制定核心标杆时用 Astra `xhigh`，按既定标杆评审时用 Astra `medium`。其他制作人与总监默认用 Astra `medium`。Sol 专业岗按任务使用 `max` 或 `medium`。最多同时运行 9 个子代理。岗位提示词、制作配方和工具在技能目录；离线知识库由各自的本机安装维护。[岗位名册](.agents/skills/ue-blender-studio/references/roles.md) · [知识库设置](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
 
 ### Codex Ultra 入口
 
@@ -160,8 +161,9 @@ Create visible tasks in the ZCode desktop and preserve their native history. Kee
 
 | Roles | Model | Effort |
 | --- | --- | --- |
-| conductor, design_critic, debugger, guardian | `gpt-6.2-astra` | `xhigh` |
-| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `xhigh` |
+| debugger, guardian | `gpt-6.2-astra` | `xhigh` |
+| conductor, design_critic | `gpt-6.2-astra` | `medium` |
+| reviewer, finding_validator, test_author | `gpt-6.2-sol` | `max` |
 | explorer, researcher, worker, tester, scout, mechanic, check_runner | `gpt-6.2-sol` | `medium` |
 
 The host dispatches independent assignments across up to nine concurrent children. Each assignment identifies the observable result, owner, and consumer. Related branches share settled interfaces. The host checks the normal user entry through to its result. Release tracking distinguishes a successful query from the job state. [14-role dispatch guide](.agents/skills/codex-native-orchestrator/references/routing.md)
@@ -170,7 +172,7 @@ Copy `.agents/skills/codex-native-orchestrator/roles/*.toml` to personal `CODEX_
 
 ### UE + Blender Studio
 
-Select **UE + Blender 大型游戏工作室** in the skill menu or invoke `$ue-blender-studio`. The studio has 28 roles. Producers and directors use Astra / `xhigh`. Sol specialists use `xhigh` or `medium` according to the assignment. Up to nine subagents run concurrently. The skill includes role prompts, production recipes, and tools. Offline knowledge is maintained separately on each installation. [Role roster](.agents/skills/ue-blender-studio/references/roles.md) · [Knowledge setup](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
+Select **UE + Blender 大型游戏工作室** in the skill menu or invoke `$ue-blender-studio`. The studio has 28 roles. The game, art, and technical directors use Astra `xhigh` to set core benchmarks and Astra `medium` to assess work against established ones. The other producers and directors default to Astra `medium`. Sol specialists use `max` or `medium` according to the assignment. Up to nine subagents run concurrently. The skill includes role prompts, production recipes, and tools. Offline knowledge is maintained separately on each installation. [Role roster](.agents/skills/ue-blender-studio/references/roles.md) · [Knowledge setup](.agents/skills/ue-blender-studio/references/offline-knowledge.md)
 
 ### Codex Ultra entrypoints
 

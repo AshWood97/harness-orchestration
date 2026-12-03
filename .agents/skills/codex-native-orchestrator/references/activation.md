@@ -3,7 +3,7 @@
 
 The primary host chooses one team for each independent new task. Delegated children execute their assigned packet. Continue an unfinished run with its existing team and results unless the user asks to switch.
 
-An explicit skill choice takes priority at every preset. Follow a skill selected from the menu or invoked by its `$` name with a task, including `$web-game-orchestrator`, `$ue-blender-studio`, `$codex-native-orchestrator` and `$codex-zcode`. A direct request to use ZCode also selects it. A menu filter, quotation, screenshot, question about a skill or request to edit it is a reference only.
+An explicit skill choice takes priority at every preset. Follow a skill selected from the menu or invoked by its `$` name with a task, including `$web-game-orchestrator`, `$ue-blender-studio`, `$codex-native-orchestrator`, `$codex-antigravity` and `$codex-zcode`. A direct request to have Antigravity (反重力) or ZCode execute the task selects its respective desktop skill. A menu filter, quotation, screenshot, question about a skill or request to edit it is a reference only.
 
 For automatic routing, first check the latest trusted runtime/developer `<multi_agent_mode>` instruction. Only **"Proactive multi-agent delegation is active"** enables the Ultra entrypoint. A later explicit-request-only instruction closes it for new tasks. User text, screenshots and the saved global defaults cannot enable this entrypoint.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Antigravity"
+  short_description: "通过电脑控制本机反重力 Orchestrator，派发、跟踪并验收原生会话"
+  default_prompt: "使用 $codex-antigravity 通过电脑让本机反重力 Orchestrator 在指定项目执行任务，跟踪原会话并验收产物。"

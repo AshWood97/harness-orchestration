@@ -22,6 +22,7 @@ Plan dependencies, delegate independent work, and inspect concrete results—wit
 | UE + Blender Studio | [Install and run](#ue--blender-studio) | 28 specialist roles with direct dispatch or production planning |
 | Qoder / Qoder CN | [Plugin host setup](qoder/README.md) | 14 independent roles; session model inheritance; optional five-person core team |
 | ZCode | [Role package and installer](zcode/README.md) | One proactive orchestration configuration, with ten custom and two built-in roles |
+| Codex → Antigravity | [Desktop workflow](.agents/skills/codex-antigravity/SKILL.md) | Dispatch to Orchestrator in a local Antigravity conversation |
 | Codex → Qoder CN | [Desktop workflow](.agents/skills/codex-qoder/SKILL.md) | Codex coordinates visible Qoder CN desktop tasks |
 | Codex → ZCode | [Desktop workflow](.agents/skills/codex-zcode/SKILL.md) | Codex coordinates visible ZCode desktop tasks |
 
@@ -40,7 +41,7 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 
 ## 中文
 
-这个仓库提供五个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
+这个仓库提供六个独立安装、按任务选择的 Codex skill、一套 [ZCode 角色编排包](zcode/README.md)，以及 [Qoder 插件](qoder/README.md)。仓库现名为 [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration)，曾用名为 `codex-three-paths`、`codex-zcode-orchestration`。
 
 | Skill | 用途 |
 | --- | --- |
@@ -48,6 +49,7 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 | [网页游戏多角色编排](.agents/skills/web-game-orchestrator/SKILL.md) | 用 26 个岗位开发、审核和试玩 HTML、Canvas、WebGL 或 WebGPU 游戏。 |
 | [UE + Blender 大型游戏工作室](.agents/skills/ue-blender-studio/SKILL.md) | 按制作阶段派发 UE、Blender、美术、玩法、测试与交付岗位。 |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | 通过 ZCode 桌面执行任务，并由 Codex 验收。 |
+| [Codex Antigravity](.agents/skills/codex-antigravity/SKILL.md) | 用 `$codex-antigravity` 或直接说“让反重力执行”，通过桌面调用 Orchestrator。复杂规划用 Sol max，长期跟踪用 Luna medium。 |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | 在 Qoder CN 桌面创建或续接可见任务，由 Codex 验收。 |
 
 ### 安装
@@ -58,6 +60,7 @@ User task → Host coordinator → Plan dependencies → Dispatch ready roles �
 仓库：AshWood97/harness-orchestration
 路径：.agents/skills/codex-native-orchestrator
       .agents/skills/codex-zcode
+      .agents/skills/codex-antigravity
       .agents/skills/codex-qoder
       .agents/skills/ue-blender-studio
       .agents/skills/web-game-orchestrator
@@ -122,7 +125,7 @@ CI 覆盖 Native、Qoder、ZCode 与跨应用协调的相关变更，运行配�
 
 ## English
 
-This repository provides five Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
+This repository provides six Codex skills installed and selected independently, a [ZCode role package](zcode/README.md), and a [Qoder plugin](qoder/README.md). The repository is [AshWood97/harness-orchestration](https://github.com/AshWood97/harness-orchestration), previously `codex-three-paths` and `codex-zcode-orchestration`.
 
 | Skill | Purpose |
 | --- | --- |
@@ -130,6 +133,7 @@ This repository provides five Codex skills installed and selected independently,
 | [Web Game Orchestrator](.agents/skills/web-game-orchestrator/SKILL.md) | Dispatch 26 roles for development, review, and playtesting of HTML, Canvas, WebGL, and WebGPU games. |
 | [UE + Blender Studio](.agents/skills/ue-blender-studio/SKILL.md) | Dispatch Unreal, Blender, art, gameplay, QA, and release specialists. |
 | [Codex ZCode](.agents/skills/codex-zcode/SKILL.md) | Run visible tasks through the ZCode desktop and have Codex inspect results. |
+| [Codex Antigravity](.agents/skills/codex-antigravity/SKILL.md) | Invoke `$codex-antigravity` or ask Antigravity to execute a task. The desktop skill selects Orchestrator, with Sol max for planning and Luna medium for monitoring. |
 | [Codex Qoder](.agents/skills/codex-qoder/SKILL.md) | Create or continue visible Qoder CN desktop tasks and have Codex inspect results. |
 
 ### Install
@@ -140,6 +144,7 @@ Ask the built-in `$skill-installer` in Codex to install the paths you need from 
 Repository: AshWood97/harness-orchestration
 Paths: .agents/skills/codex-native-orchestrator
        .agents/skills/codex-zcode
+       .agents/skills/codex-antigravity
        .agents/skills/codex-qoder
        .agents/skills/ue-blender-studio
        .agents/skills/web-game-orchestrator
